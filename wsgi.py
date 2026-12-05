@@ -2,6 +2,7 @@
 
 import os
 import sys
+import traceback
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 if ROOT_DIR not in sys.path:
@@ -9,8 +10,12 @@ if ROOT_DIR not in sys.path:
 
 os.environ.setdefault('FLASK_ENV', 'production')
 
-from app import create_app
-from app.services.db_bootstrap import ensure_external_db_seeded
+try:
+    from app import create_app
+    from app.services.db_bootstrap import ensure_external_db_seeded
 
-app = create_app(os.environ.get('FLASK_ENV', 'production'))
-ensure_external_db_seeded(app)
+    app = create_app(os.environ.get('FLASK_ENV', 'production'))
+    ensure_external_db_seeded(app)
+except Exception:
+    traceback.print_exc(file=sys.stderr)
+    raise

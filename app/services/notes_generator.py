@@ -3,10 +3,11 @@ LearnHub Official Lecture Notes PDF Generator
 Generates clean, professional PDF documentation for lessons using PyMuPDF.
 """
 
-import pymupdf
 import re
 
+
 def generate_lesson_notes_pdf(lesson) -> bytes:
+    import pymupdf
     course = lesson.module.course
     course_title = course.title or "Course Curriculum"
     lesson_title = lesson.title or "Lecture Notes"

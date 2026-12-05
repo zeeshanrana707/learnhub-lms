@@ -20,7 +20,11 @@ def _ensure_vercel_sqlite_copy(source_db: Path, target_db: Path) -> None:
         return
     target_db.parent.mkdir(parents=True, exist_ok=True)
     tmp_stage = target_db.with_name(f"{target_db.name}.{os.getpid()}.tmp")
-    shutil.copy2(source_db, tmp_stage)
+    shutil.copyfile(source_db, tmp_stage)
+    try:
+        os.chmod(tmp_stage, 0o644)
+    except OSError:
+        pass
     os.replace(tmp_stage, target_db)
 
 

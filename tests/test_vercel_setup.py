@@ -9,6 +9,12 @@ def test_vercel_config_valid_toml_and_files():
     root = Path(__file__).resolve().parents[1]
     pyproject = tomllib.loads((root / 'pyproject.toml').read_text(encoding='utf-8'))
     assert pyproject['tool']['vercel']['entrypoint'] == 'wsgi:app'
+    assert pyproject['tool']['uv']['package'] is False
+    deps = pyproject['project']['dependencies']
+    assert any(d.startswith('Flask>=') for d in deps)
+    assert any(d.startswith('Flask-SQLAlchemy>=') for d in deps)
+    assert any(d.startswith('PyMuPDF>=') for d in deps)
+    assert any(d.startswith('psycopg[binary]>=') for d in deps)
     assert (root / 'wsgi.py').exists()
     assert (root / '.python-version').exists()
     assert not (root / 'vercel.json').exists()
