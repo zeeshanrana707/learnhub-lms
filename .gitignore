@@ -29,6 +29,9 @@ htmlcov/
 # Scratch & Temporary Notes
 scratch/
 
+# Vercel CLI Local State
+.vercel/
+
 # IDE & Editor Settings
 .vscode/
 .idea/

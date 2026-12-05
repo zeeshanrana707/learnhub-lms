@@ -1,0 +1,17 @@
+.git/
+.github/
+.venv/
+venv/
+env/
+ENV/
+.env
+.pytest_cache/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.exe
+cloudflared.exe
+tests/
+scratch/
+migrations/
+*.log

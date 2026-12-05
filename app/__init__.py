@@ -1,8 +1,9 @@
 import os
 from datetime import datetime, timezone
-from flask import Flask, render_template, session, request
+from flask import Flask, render_template, session, request, send_from_directory
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import config_by_name
 from app.extensions import db, migrate, login_manager, csrf
@@ -14,11 +15,29 @@ def create_app(config_name: str = None) -> Flask:
     if not config_name:
         config_name = os.environ.get('FLASK_ENV', 'development')
 
-    app = Flask(__name__)
+    app_dir = os.path.dirname(os.path.abspath(__file__))
+    app = Flask(
+        __name__,
+        static_folder=os.path.join(app_dir, 'static'),
+        template_folder=os.path.join(app_dir, 'templates'),
+    )
     app.config.from_object(config_by_name.get(config_name, config_by_name['default']))
 
-    # Ensure upload directory exists
-    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+    if os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV') or config_name == 'production':
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+
+    # Ensure upload directory exists (fall back to writable temp dir on read-only serverless FS)
+    try:
+        os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+    except OSError:
+        import tempfile
+        app.config['UPLOAD_FOLDER'] = '/tmp/uploads' if os.name != 'nt' else os.path.join(tempfile.gettempdir(), 'learnhub_uploads')
+        os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+    @app.route('/static/uploads/<path:filename>')
+    def serve_uploaded_file(filename):
+        """Serve user-uploaded files from configured UPLOAD_FOLDER (including serverless /tmp)."""
+        return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
 
     # Initialize extensions
     db.init_app(app)
