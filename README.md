@@ -169,9 +169,8 @@ rana/
 ├── config.py                 # Environment configurations
 ├── run.py                    # Entry point executable
 ├── requirements.txt          # Python dependencies
-├── vercel.json               # Vercel serverless routing & bundling config
-├── api/
-│   └── index.py              # Vercel WSGI serverless entrypoint
+├── pyproject.toml            # Vercel Flask entrypoint declaration
+├── wsgi.py                   # Vercel & production WSGI entrypoint
 ├── .env.example              # Environment variables template
 └── README.md                 # Project documentation
 ```
@@ -180,7 +179,7 @@ rana/
 
 ## 9. Deploying to Vercel
 
-This project is pre-configured for Vercel Python serverless deployment:
+This project uses Vercel's Zero-Config **Flask** preset (`wsgi.py` + `pyproject.toml`):
 
 1. **Zero-Config Demo Mode (Default):** Pushing and importing the GitHub repository on Vercel runs immediately using the bundled `instance/lms.db` copied into writable `/tmp/lms.db` at container startup (note: `/tmp` writes reset on cold starts).
-2. **Persistent Production Database (Recommended):** Attach a PostgreSQL database (such as **Neon**, **Vercel Postgres**, or **Supabase**) and set `DATABASE_URL` and `SECRET_KEY` in Vercel Project Settings &rarr; Environment Variables. On first request, `api/index.py` automatically creates the schema and migrates the pre-seeded catalog/roadmap data from `instance/lms.db` if the target database is empty.
+2. **Persistent Production Database (Recommended):** Attach a PostgreSQL database (such as **Neon**, **Vercel Postgres**, or **Supabase**) and set `DATABASE_URL` and `SECRET_KEY` in Vercel Project Settings &rarr; Environment Variables. On first request, `wsgi.py` automatically creates the schema and migrates the pre-seeded catalog/roadmap data from `instance/lms.db` if the target database is empty.

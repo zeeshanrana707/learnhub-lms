@@ -1,21 +1,21 @@
-import json
 import os
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 
-def test_vercel_config_valid_json_and_files():
+def test_vercel_config_valid_toml_and_files():
     root = Path(__file__).resolve().parents[1]
-    vercel_cfg = json.loads((root / 'vercel.json').read_text(encoding='utf-8'))
-    assert vercel_cfg['rewrites'] == [{'source': '/(.*)', 'destination': '/api/index'}]
-    assert 'api/index.py' in vercel_cfg['functions']
-    assert (root / 'api' / 'index.py').exists()
+    pyproject = tomllib.loads((root / 'pyproject.toml').read_text(encoding='utf-8'))
+    assert pyproject['tool']['vercel']['entrypoint'] == 'wsgi:app'
+    assert (root / 'wsgi.py').exists()
     assert (root / '.python-version').exists()
+    assert not (root / 'vercel.json').exists()
 
 
 def test_vercel_runtime_simulation_and_static_assets(tmp_path):
-    """Simulate Vercel serverless environment (no .env, VERCEL=1) in a clean subprocess."""
+    """Simulate Vercel serverless environment (VERCEL=1) in a clean subprocess."""
     root = Path(__file__).resolve().parents[1]
     env = os.environ.copy()
     env['VERCEL'] = '1'
@@ -28,7 +28,7 @@ def test_vercel_runtime_simulation_and_static_assets(tmp_path):
 
     script = "\n".join([
         "from pathlib import Path",
-        "from api.index import app",
+        "from wsgi import app",
         "assert 'learnhub_vercel_tmp' in app.config['SQLALCHEMY_DATABASE_URI'] or '/tmp/' in app.config['SQLALCHEMY_DATABASE_URI'], app.config['SQLALCHEMY_DATABASE_URI']",
         "assert 'uploads' in app.config['UPLOAD_FOLDER']",
         "sample = Path(app.config['UPLOAD_FOLDER']) / 'assignments' / 'probe.txt'",
