@@ -2,14 +2,18 @@ from datetime import datetime, timezone
 import re
 from flask import Blueprint, render_template, redirect, url_for, flash, request, abort, Response, jsonify
 from flask_login import login_required, current_user
-from app.extensions import db, csrf
+from app.extensions import db
 from app.models.catalog import Course
 from app.models.content import Module, Lesson, LessonResource, Announcement, Enrollment, LessonProgress, Wishlist
 from app.models.recognition import Certificate, Review
 from app.models.users import Notification
 from app.forms.learning import ModuleForm, LessonForm, LessonResourceForm, AnnouncementForm, ReviewForm
 from app.services.progress import calculate_enrollment_progress, toggle_lesson_completion
-from app.utils.decorators import instructor_course_owner_required
+from app.utils.decorators import (
+    instructor_course_owner_required,
+    lesson_owner_required,
+    lesson_enrolled_or_staff_required,
+)
 from app.utils.helpers import log_action
 
 learning_bp = Blueprint('learning', __name__, url_prefix='/learn')
@@ -66,21 +70,36 @@ def enroll(course_id):
 @learning_bp.route('/enroll-all-featured', methods=['POST'])
 @login_required
 def enroll_all_featured():
-    """One-click enroll student in all published courses."""
+    """One-click enroll student in eligible free published courses without unmet prerequisites."""
     courses = Course.query.filter_by(status='published', is_active=True).all()
     count = 0
     for c in courses:
-        if not Enrollment.query.filter_by(user_id=current_user.id, course_id=c.id).first():
-            db.session.add(Enrollment(
+        if not c.is_free:
+            continue
+        if Enrollment.query.filter_by(user_id=current_user.id, course_id=c.id).first():
+            continue
+        prereqs_met = True
+        for prereq in c.prerequisites:
+            prereq_enroll = Enrollment.query.filter_by(
                 user_id=current_user.id,
-                course_id=c.id,
-                status='active',
-                progress_pct=0.0,
-                enrolled_at=datetime.now(timezone.utc)
-            ))
-            count += 1
+                course_id=prereq.id,
+                status='completed'
+            ).first()
+            if not prereq_enroll:
+                prereqs_met = False
+                break
+        if not prereqs_met:
+            continue
+        db.session.add(Enrollment(
+            user_id=current_user.id,
+            course_id=c.id,
+            status='active',
+            progress_pct=0.0,
+            enrolled_at=datetime.now(timezone.utc)
+        ))
+        count += 1
     db.session.commit()
-    flash(f"Successfully enrolled in all {count} YouTube courses! Start watching below.", 'success')
+    flash(f"Successfully enrolled in {count} eligible free courses! Start watching below.", 'success')
     return redirect(url_for('learning.my_learning'))
 
 
@@ -113,6 +132,9 @@ def start_course(course_id):
     is_owner = course.is_instructor(current_user.id) or current_user.is_admin
     if is_owner:
         return redirect(url_for('learning.course_overview', course_id=course.id))
+
+    if request.method == 'GET':
+        return redirect(url_for('catalog.detail', course_id=course.id))
 
     if not course.is_active or course.status != 'published':
         flash('This course is not currently available.', 'warning')
@@ -375,6 +397,7 @@ def lesson_player(lesson_id):
         course=course,
         enrollment=enrollment,
         is_completed=is_completed,
+        is_owner=is_owner,
         prev_lesson=prev_lesson,
         next_lesson=next_lesson
     )
@@ -412,19 +435,17 @@ def toggle_complete(lesson_id):
 @learning_bp.route('/course/<int:course_id>/complete', methods=['POST'])
 @login_required
 def complete_course(course_id):
-    """Mark all lessons in the course as complete and issue certificate."""
+    """Mark all lessons in an enrolled course as complete and issue certificate."""
     course = Course.query.get_or_404(course_id)
     enrollment = Enrollment.query.filter_by(user_id=current_user.id, course_id=course.id).first()
     if not enrollment:
-        enrollment = Enrollment(
-            user_id=current_user.id,
-            course_id=course.id,
-            status='active',
-            progress_pct=0.0,
-            enrolled_at=datetime.now(timezone.utc)
-        )
-        db.session.add(enrollment)
-        db.session.flush()
+        if request.is_json or request.headers.get('Accept') == 'application/json':
+            return {
+                'success': False,
+                'message': 'You must be enrolled in this course to complete it.'
+            }, 403
+        flash('You must be enrolled in this course before completing it.', 'danger')
+        return redirect(url_for('catalog.detail', course_id=course.id))
 
     all_lessons = [l for mod in course.modules for l in mod.lessons]
     for les in all_lessons:
@@ -726,16 +747,14 @@ def delete_lesson_resource(resource_id):
 
 
 @learning_bp.route('/lesson/<int:lesson_id>/challenges', methods=['GET', 'POST'])
-@csrf.exempt
 @login_required
+@lesson_owner_required
 def manage_lesson_challenges(lesson_id):
     """Instructor & Admin management portal for lesson's 3-Tier Interactive Coding Challenges."""
-    lesson = Lesson.query.get_or_404(lesson_id)
+    lesson = db.session.get(Lesson, lesson_id)
+    if not lesson:
+        abort(404)
     course = lesson.module.course
-    is_auth = current_user.is_admin or course.is_instructor(current_user.id) or (current_user.role and current_user.role.name in ['admin', 'instructor'])
-    if not is_auth:
-        flash('You do not have permission to manage challenges for this lesson.', 'danger')
-        abort(403)
 
     from app.services.programming_challenges import get_programming_quiz, generate_smart_challenges_template
 
@@ -816,15 +835,13 @@ def manage_lesson_challenges(lesson_id):
 
 
 @learning_bp.route('/lesson/<int:lesson_id>/challenges/reset', methods=['POST'])
-@csrf.exempt
 @login_required
+@lesson_owner_required
 def reset_lesson_challenges(lesson_id):
     """Reset custom challenges back to system defaults."""
-    lesson = Lesson.query.get_or_404(lesson_id)
-    course = lesson.module.course
-    is_auth = current_user.is_admin or course.is_instructor(current_user.id) or (current_user.role and current_user.role.name in ['admin', 'instructor'])
-    if not is_auth:
-        abort(403)
+    lesson = db.session.get(Lesson, lesson_id)
+    if not lesson:
+        abort(404)
 
     lesson.custom_challenges = None
     db.session.commit()
@@ -834,15 +851,13 @@ def reset_lesson_challenges(lesson_id):
 
 
 @learning_bp.route('/api/lesson/<int:lesson_id>/generate-challenges-template', methods=['POST'])
-@csrf.exempt
 @login_required
+@lesson_owner_required
 def api_generate_challenges_template(lesson_id):
     """AJAX endpoint to generate smart challenge templates tailored to the lesson."""
-    lesson = Lesson.query.get_or_404(lesson_id)
-    course = lesson.module.course
-    is_auth = current_user.is_admin or course.is_instructor(current_user.id) or (current_user.role and current_user.role.name in ['admin', 'instructor'])
-    if not is_auth:
-        abort(403)
+    lesson = db.session.get(Lesson, lesson_id)
+    if not lesson:
+        abort(404)
 
     from app.services.programming_challenges import generate_smart_challenges_template
     template_data = generate_smart_challenges_template(lesson)
@@ -887,56 +902,82 @@ def course_announcements(course_id):
 
 
 @learning_bp.route('/api/evaluate_code', methods=['POST'])
-@csrf.exempt
 @login_required
+@lesson_enrolled_or_staff_required
 def evaluate_code():
-    """Evaluate student's programming challenge code in real-time."""
-    from app.services.code_evaluator import evaluate_solution
+    """Deprecated server-side execution endpoint (replaced by client-side Pyodide Web Worker)."""
+    return {
+        'passed': False,
+        'error': 'Server-side code execution is disabled. Use the in-browser Python (Pyodide) runner.',
+        'message': 'Code evaluation now runs safely inside your browser via Pyodide.',
+        'test_results': [],
+        'passed_count': 0,
+        'total_count': 0,
+    }, 410
+
+
+@learning_bp.route('/api/challenges/complete', methods=['POST'])
+@login_required
+@lesson_enrolled_or_staff_required
+def complete_challenge():
+    """Record completion when a student passes a client-side Pyodide coding challenge."""
     data = request.get_json(silent=True) or {}
     lesson_id = data.get('lesson_id')
-    difficulty = data.get('difficulty', 'basic')
-    code = data.get('code', '')
-    custom_input = data.get('custom_input', None)
+    difficulty = (data.get('difficulty') or 'basic').lower().strip()
 
-    if not lesson_id:
-        return {'passed': False, 'message': 'Missing lesson_id'}, 400
+    if difficulty not in ('basic', 'intermediate', 'advance'):
+        return {'success': False, 'message': 'Invalid difficulty level.'}, 400
 
-    lesson = Lesson.query.get_or_404(lesson_id)
-    result = evaluate_solution(lesson, difficulty, code, custom_input=custom_input)
+    lesson = db.session.get(Lesson, int(lesson_id))
+    if not lesson:
+        return {'success': False, 'message': 'Lesson not found.'}, 404
 
-    # If passed, update LessonProgress and award completion
-    if result.get('passed'):
-        enrollment = Enrollment.query.filter_by(user_id=current_user.id, course_id=lesson.module.course_id).first()
-        if enrollment:
-            prog = LessonProgress.query.filter_by(enrollment_id=enrollment.id, lesson_id=lesson.id).first()
-            if not prog:
-                prog = LessonProgress(enrollment_id=enrollment.id, lesson_id=lesson.id, is_completed=True, completed_at=datetime.now(timezone.utc))
-                db.session.add(prog)
-            else:
-                prog.is_completed = True
-                prog.completed_at = datetime.now(timezone.utc)
-            db.session.commit()
-            calculate_enrollment_progress(enrollment.id)
-            result['auto_completed'] = True
+    enrollment = Enrollment.query.filter_by(user_id=current_user.id, course_id=lesson.module.course_id).first()
+    if enrollment:
+        prog = LessonProgress.query.filter_by(enrollment_id=enrollment.id, lesson_id=lesson.id).first()
+        if not prog:
+            prog = LessonProgress(
+                enrollment_id=enrollment.id,
+                lesson_id=lesson.id,
+                is_completed=True,
+                completed_at=datetime.now(timezone.utc)
+            )
+            db.session.add(prog)
+        else:
+            prog.is_completed = True
+            prog.completed_at = datetime.now(timezone.utc)
+        db.session.commit()
+        calculate_enrollment_progress(enrollment.id)
+        return {
+            'success': True,
+            'auto_completed': True,
+            'progress_pct': enrollment.progress_pct,
+            'status': enrollment.status,
+        }, 200
 
-    return result, 200
+    return {'success': True, 'auto_completed': False}, 200
 
 
 @learning_bp.route('/api/programming_quiz/<int:lesson_id>')
 @login_required
+@lesson_enrolled_or_staff_required
 def get_quiz_api(lesson_id):
     """Retrieve full programming quiz data (Basic, Intermediate, Advance) for a lesson."""
     from app.services.programming_challenges import get_programming_quiz
-    lesson = Lesson.query.get_or_404(lesson_id)
+    lesson = db.session.get(Lesson, lesson_id)
+    if not lesson:
+        abort(404)
     return get_programming_quiz(lesson), 200
 
 
 @learning_bp.route('/api/sync_lesson_duration/<int:lesson_id>', methods=['POST'])
-@csrf.exempt
 @login_required
+@lesson_owner_required
 def sync_lesson_duration(lesson_id):
     """Sync exact video duration reported by YouTube player or calculated from metadata."""
-    lesson = Lesson.query.get_or_404(lesson_id)
+    lesson = db.session.get(Lesson, lesson_id)
+    if not lesson:
+        abort(404)
     data = request.get_json(silent=True) or {}
     dur_min = data.get('duration_min')
     dur_sec = data.get('duration_sec')
@@ -973,6 +1014,7 @@ def sync_lesson_duration(lesson_id):
 
 @learning_bp.route('/lesson/<int:lesson_id>/download-notes')
 @login_required
+@lesson_enrolled_or_staff_required
 def download_lesson_notes(lesson_id):
     """Generate and download comprehensive PDF lecture notes for the lesson."""
     lesson = db.session.get(Lesson, lesson_id)
@@ -991,6 +1033,7 @@ def download_lesson_notes(lesson_id):
 
 @learning_bp.route('/lesson/<int:lesson_id>/download-starter-code')
 @login_required
+@lesson_enrolled_or_staff_required
 def download_starter_code(lesson_id):
     """Download starter code for the lesson's programming challenge."""
     lesson = db.session.get(Lesson, lesson_id)

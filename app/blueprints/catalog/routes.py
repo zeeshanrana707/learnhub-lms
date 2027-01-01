@@ -6,7 +6,11 @@ from app.models.content import CourseInstructor, Module, Lesson, Enrollment, Wis
 from app.models.assessments import Submission, Quiz
 from app.models.community import ForumThread
 from app.forms.catalog import CourseForm
-from app.utils.decorators import instructor_or_admin_required, instructor_course_owner_required
+from app.utils.decorators import (
+    instructor_or_admin_required,
+    instructor_course_owner_required,
+    permission_required,
+)
 from app.utils.helpers import slugify, log_action, fuzzy_search_courses
 
 catalog_bp = Blueprint('catalog', __name__)
@@ -439,6 +443,7 @@ def api_search():
 @catalog_bp.route('/courses/new', methods=['GET', 'POST'])
 @login_required
 @instructor_or_admin_required
+@permission_required('create_course')
 def create_course():
     """Create a new course (Draft)."""
     form = CourseForm()

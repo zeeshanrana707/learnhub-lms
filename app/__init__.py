@@ -1,11 +1,12 @@
 import os
 from datetime import datetime, timezone
-from flask import Flask, render_template, session, request, send_from_directory
+from flask import Flask, render_template, session, request, send_from_directory, abort
+from flask_login import login_required, current_user
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from config import config_by_name
+from config import config_by_name, resolve_runtime_config, validate_production_config
 from app.extensions import db, migrate, login_manager, csrf
 from app.models.users import User, Notification
 from app.models.community import Message
@@ -22,6 +23,10 @@ def create_app(config_name: str = None) -> Flask:
         template_folder=os.path.join(app_dir, 'templates'),
     )
     app.config.from_object(config_by_name.get(config_name, config_by_name['default']))
+    if config_name != 'testing':
+        app.config.update(resolve_runtime_config(config_name))
+    if config_name == 'production':
+        validate_production_config(app.config)
 
     if os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV') or config_name == 'production':
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
@@ -35,9 +40,39 @@ def create_app(config_name: str = None) -> Flask:
         os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
     @app.route('/static/uploads/<path:filename>')
+    @login_required
     def serve_uploaded_file(filename):
-        """Serve user-uploaded files from configured UPLOAD_FOLDER (including serverless /tmp)."""
-        return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+        """Serve authorized uploaded files safely as attachments (no inline script/HTML execution)."""
+        from app.models.assessments import Submission
+
+        normalized_rel = filename.replace('\\', '/').lstrip('/')
+        if '..' in normalized_rel.split('/'):
+            abort(403)
+        rel_path = f"uploads/{normalized_rel}"
+
+        if not current_user.is_admin:
+            sub = Submission.query.filter_by(file_path=rel_path).first()
+            is_owner = bool(sub and sub.user_id == current_user.id)
+            is_course_instructor = bool(
+                sub and sub.assignment and sub.assignment.course and sub.assignment.course.is_instructor(current_user.id)
+            )
+            if not (is_owner or is_course_instructor):
+                abort(403)
+
+        response = send_from_directory(app.config['UPLOAD_FOLDER'], normalized_rel, as_attachment=True)
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"
+        return response
+
+    @app.after_request
+    def add_security_headers(response):
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        response.headers.setdefault('X-Frame-Options', 'DENY')
+        response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+        response.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+        if request.is_secure:
+            response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+        return response
 
     # Initialize extensions
     db.init_app(app)

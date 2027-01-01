@@ -1,7 +1,7 @@
 import pytest
 from app import create_app
 from app.extensions import db
-from app.models.users import Role, User, UserProfile
+from app.models.users import Role, Permission, RolePermission, User, UserProfile
 from app.models.catalog import Department, Category, Course
 from app.models.content import Module, Lesson, Enrollment
 from app.models.assessments import Quiz, Question, QuestionOption, Rubric, Assignment
@@ -19,6 +19,32 @@ def app():
         role_inst = Role(name='instructor', description='Instructor')
         role_stu = Role(name='student', description='Student')
         db.session.add_all([role_admin, role_inst, role_stu])
+        db.session.flush()
+
+        # Seed granular permissions matching instance/lms.db
+        perm_codes = [
+            'manage_users',
+            'manage_roles',
+            'manage_catalog',
+            'create_course',
+            'grade_submissions',
+            'enroll_course',
+            'post_community',
+            'send_messages',
+            'view_audit',
+        ]
+        perms = {code: Permission(code=code, description=code) for code in perm_codes}
+        db.session.add_all(perms.values())
+        db.session.flush()
+
+        role_perm_map = {
+            role_admin.id: perm_codes,
+            role_inst.id: ['create_course', 'grade_submissions', 'post_community', 'send_messages'],
+            role_stu.id: ['enroll_course', 'post_community', 'send_messages'],
+        }
+        for rid, codes in role_perm_map.items():
+            for code in codes:
+                db.session.add(RolePermission(role_id=rid, permission_id=perms[code].id))
         db.session.flush()
 
         # Seed users

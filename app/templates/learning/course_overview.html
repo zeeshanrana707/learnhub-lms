@@ -1268,6 +1268,9 @@
     </div>
   </div>
 
+  <!-- Client-Side Pyodide Code Lab Runner -->
+  <script src="{{ url_for('static', filename='js/code_lab_runner.js') }}"></script>
+
   <!-- Real YouTube IFrame API Script -->
   <script src="https://www.youtube.com/iframe_api"></script>
 
@@ -1396,7 +1399,8 @@
         specificDurEl.innerText = `${formatted} • ${isComp ? 'Completed' : 'Lecture'}`;
       }
 
-      // 5. Persist to server in background
+      // 5. Persist to server in background (instructors/admins only)
+      {% if is_owner %}
       fetch(`/learn/api/sync_lesson_duration/${lessonId}`, {
         method: 'POST',
         headers: {
@@ -1405,6 +1409,7 @@
         },
         body: JSON.stringify({ duration_min: mins, duration_sec: sec })
       }).catch(() => {});
+      {% endif %}
     }
 
     // === SWITCH LECTURE VIDEO & METADATA ===
@@ -2412,7 +2417,7 @@
       }
     }
 
-    // === RUN CODE VIA API & STREAM INTO LIVE BASH TERMINAL ===
+    // === RUN CODE IN CLIENT-SIDE PYODIDE WEB WORKER & STREAM INTO LIVE TERMINAL ===
     function runAndCheckCode() {
       const editor = document.getElementById('codeEditorArea');
       const code = editor ? editor.value : '';
@@ -2420,6 +2425,8 @@
       const runIcon = document.getElementById('runCodeIcon');
       const runText = document.getElementById('runCodeText');
       const term = document.getElementById('terminalOutput');
+      const esc = (window.LearnHubCodeRunner && window.LearnHubCodeRunner.escapeHtml) || (s => String(s ?? ''));
+      const challenge = (currentQuizData.challenges || {})[currentDifficulty] || {};
 
       if (runBtn) runBtn.disabled = true;
       if (runIcon) runIcon.innerText = 'hourglass_empty';
@@ -2428,25 +2435,16 @@
       if (term) {
         term.innerHTML = `
           <p class="text-outline">$ python3 solution.py --eval-tests</p>
-          <p class="text-amber-400 animate-pulse">[COMPILING] Running AST parser & test harness in sandbox...</p>
+          <p class="text-amber-400 animate-pulse">[SANDBOX] Running in isolated browser Python (Pyodide) worker...</p>
         `;
       }
 
       const start = Date.now();
 
-      fetch('/learn/api/evaluate_code', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': csrfToken
-        },
-        body: JSON.stringify({
-          lesson_id: activeLessonId,
-          difficulty: currentDifficulty,
-          code: code
-        })
+      window.LearnHubCodeRunner.evaluate({
+        code: code,
+        challenge: challenge
       })
-      .then(res => res.json())
       .then(data => {
         const elapsed = (Date.now() - start);
         if (runBtn) runBtn.disabled = false;
@@ -2459,10 +2457,22 @@
         if (term) {
           let outHtml = `
             <p class="text-outline">$ python3 solution.py --eval-tests</p>
-            <p class="text-surface-dim">[INFO] Verification runner completed in ${elapsed}ms.</p>
+            <p class="text-surface-dim">[INFO] Pyodide worker completed in ${elapsed}ms.</p>
             <p class="text-surface-dim">[INFO] Results: ${data.passed_count}/${data.total_count} test assertions passed.</p>
             <div class="my-2 border-t border-white/10"></div>
           `;
+
+          if (data.error) {
+            outHtml += `
+              <div class="p-2 rounded bg-rose-950/40 border border-rose-500/30 my-1 text-rose-300 text-[11px] font-monospace whitespace-pre-wrap">${esc(data.error)}</div>
+            `;
+          }
+
+          if (data.stdout && data.stdout.trim()) {
+            outHtml += `
+              <div class="p-2 rounded bg-slate-900/60 border border-white/10 my-1 text-sky-300 text-[11px] font-monospace whitespace-pre-wrap">${esc(data.stdout)}</div>
+            `;
+          }
 
           if (Array.isArray(data.test_results)) {
             data.test_results.forEach(tr => {
@@ -2475,8 +2485,8 @@
                       </span>
                       <span class="text-emerald-300 text-[10px] uppercase font-mono">Passed</span>
                     </div>
-                    <div class="text-slate-400 text-[11px] mt-0.5">${tr.desc}</div>
-                    <div class="text-slate-400 text-[10px] font-mono mt-1">Output: <code class="text-emerald-300">${tr.actual}</code></div>
+                    <div class="text-slate-400 text-[11px] mt-0.5">${esc(tr.desc)}</div>
+                    <div class="text-slate-400 text-[10px] font-mono mt-1">Output: <code class="text-emerald-300">${esc(tr.actual)}</code></div>
                   </div>
                 `;
               } else {
@@ -2488,9 +2498,9 @@
                       </span>
                       <span class="text-rose-300 text-[10px] uppercase font-mono">Failed</span>
                     </div>
-                    <div class="text-slate-400 text-[11px] mt-0.5">${tr.desc}</div>
+                    <div class="text-slate-400 text-[11px] mt-0.5">${esc(tr.desc)}</div>
                     <div class="text-slate-400 text-[10px] font-mono mt-1">
-                      Expected: <code class="text-amber-300">${tr.expected}</code> | Got: <code class="text-rose-300">${tr.actual}</code>
+                      Expected: <code class="text-amber-300">${esc(tr.expected)}</code> | Got: <code class="text-rose-300">${esc(tr.actual)}</code>
                     </div>
                   </div>
                 `;
@@ -2504,6 +2514,7 @@
                 <span class="material-symbols-outlined text-[16px]">celebration</span> All test cases passed successfully! Completion credited.
               </div>
             `;
+            window.LearnHubCodeRunner.recordChallengePass(activeLessonId, currentDifficulty, csrfToken);
             // Auto-update complete button
             const toggleBtn = document.getElementById('toggleCompleteBtn');
             const completeIcon = document.getElementById('completeIcon');
@@ -2530,7 +2541,7 @@
         if (runIcon) runIcon.innerText = 'play_arrow';
         if (runText) runText.innerText = 'Run & Test Code';
         if (term) {
-          term.innerHTML += `<p class="text-rose-400">[ERROR] Execution request failed: ${err.message}</p>`;
+          term.innerHTML += `<p class="text-rose-400">[ERROR] Execution request failed: ${esc(err.message)}</p>`;
         }
       });
     }

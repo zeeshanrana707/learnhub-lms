@@ -4,6 +4,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+TEST_PROD_SECRET = 'test-production-secret-key-at-least-32-chars-long-0123456789'
+
 
 def test_vercel_config_valid_toml_and_files():
     root = Path(__file__).resolve().parents[1]
@@ -20,12 +22,36 @@ def test_vercel_config_valid_toml_and_files():
     assert not (root / 'vercel.json').exists()
 
 
+def test_production_requires_strong_secret_key():
+    """Production startup must fail fast when SECRET_KEY is missing or weak."""
+    root = Path(__file__).resolve().parents[1]
+    for bad_secret in ('', 'default-dev-secret-key-replace-me', 'too-short'):
+        env = os.environ.copy()
+        env['FLASK_ENV'] = 'production'
+        if bad_secret:
+            env['SECRET_KEY'] = bad_secret
+        else:
+            env.pop('SECRET_KEY', None)
+
+        proc = subprocess.run(
+            [sys.executable, '-c', "from app import create_app; create_app('production')"],
+            cwd=str(root),
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert proc.returncode != 0, f"Expected failure for SECRET_KEY={bad_secret!r}"
+        assert 'SECRET_KEY' in proc.stderr
+
+
 def test_vercel_runtime_simulation_and_static_assets(tmp_path):
     """Simulate Vercel serverless environment (VERCEL=1) in a clean subprocess."""
     root = Path(__file__).resolve().parents[1]
     env = os.environ.copy()
     env['VERCEL'] = '1'
     env['FLASK_ENV'] = 'production'
+    env['SECRET_KEY'] = TEST_PROD_SECRET
     env.pop('DATABASE_URL', None)
     env.pop('UPLOAD_FOLDER', None)
     # Force Windows temp dir inside pytest's tmp_path for clean isolation
@@ -45,7 +71,10 @@ def test_vercel_runtime_simulation_and_static_assets(tmp_path):
         "assert client.get('/roadmaps/ai-engineer-roadmap').status_code == 200",
         "assert client.get('/static/css/custom.css').status_code == 200",
         "assert client.get('/static/js/main.js').status_code == 200",
-        "assert client.get('/static/uploads/assignments/probe.txt').status_code == 200",
+        "assert client.get('/static/js/pyodide_worker.js').status_code == 200",
+        "assert client.get('/static/js/code_lab_runner.js').status_code == 200",
+        "res_up = client.get('/static/uploads/assignments/probe.txt', follow_redirects=False)",
+        "assert res_up.status_code == 302 and '/auth/login' in res_up.headers['Location'], res_up.status_code",
         "print('VERCEL_SIM_OK')",
     ])
     proc = subprocess.run(
@@ -67,6 +96,7 @@ def test_db_bootstrap_copies_all_seeded_tables(tmp_path):
     env = os.environ.copy()
     env['DATABASE_URL'] = f"sqlite:///{target_db}"
     env['FLASK_ENV'] = 'production'
+    env['SECRET_KEY'] = TEST_PROD_SECRET
 
     script_direct = "\n".join([
         "from pathlib import Path",

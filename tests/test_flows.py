@@ -82,6 +82,10 @@ def test_course_completion_action(client, auth, app):
         course = Course.query.filter_by(slug='test-course-101').first()
         course_id = course.id
 
+    # Student must be enrolled before completing a course
+    res_enroll = client.post(f'/learn/enroll/{course_id}', follow_redirects=False)
+    assert res_enroll.status_code == 302
+
     # Test JSON endpoint
     res = client.post(f'/learn/course/{course_id}/complete', headers={'Accept': 'application/json'})
     assert res.status_code == 200
@@ -139,8 +143,16 @@ def test_start_course_and_star_wishlist(client, auth, app):
     assert unstar_data['success'] is True
     assert unstar_data['wishlisted'] is False
 
-    # Test start_course route (redirects to course_overview)
-    res_start = client.get(f'/learn/course/{course_id}/start', follow_redirects=False)
+    # GET start_course when unenrolled must NOT mutate state (redirects to course detail)
+    res_get_start = client.get(f'/learn/course/{course_id}/start', follow_redirects=False)
+    assert res_get_start.status_code == 302
+    assert f'/courses/{course_id}' in res_get_start.headers['Location']
+    with app.app_context():
+        user = User.query.filter_by(username='student_test').first()
+        assert Enrollment.query.filter_by(user_id=user.id, course_id=course_id).first() is None
+
+    # POST start_course enrolls and redirects to course_overview
+    res_start = client.post(f'/learn/course/{course_id}/start', follow_redirects=False)
     assert res_start.status_code == 302
     assert f'/learn/course/{course_id}' in res_start.headers['Location']
 
