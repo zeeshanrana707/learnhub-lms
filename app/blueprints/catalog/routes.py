@@ -18,8 +18,8 @@ catalog_bp = Blueprint('catalog', __name__)
 ROADMAP_META = {
     'ai-engineer-roadmap': {
         'icon': 'bi-cpu-fill',
-        'color': '#0ea5e9',
-        'bg_gradient': 'linear-gradient(135deg, #0369a1 0%, #0c4a6e 100%)',
+        'color': '#1d4ed8',
+        'bg_gradient': 'linear-gradient(180deg, #0f172a 0%, #111827 100%)',
         'badge': 'Hot Career Track',
         'tagline': 'Master Artificial Intelligence from Python & Math to Machine Learning, Deep Learning, and Generative AI / LLMs with LangChain.',
         'estimated_duration': '6 - 9 Months',
@@ -28,8 +28,8 @@ ROADMAP_META = {
     },
     'full-stack-web-roadmap': {
         'icon': 'bi-code-slash',
-        'color': '#0ea5e9',
-        'bg_gradient': 'linear-gradient(135deg, #0369a1 0%, #0c4a6e 100%)',
+        'color': '#1d4ed8',
+        'bg_gradient': 'linear-gradient(180deg, #0f172a 0%, #111827 100%)',
         'badge': 'High Demand',
         'tagline': 'Complete pathway from Modern JavaScript and DOM to Python Flask backends and React 18 single-page applications.',
         'estimated_duration': '4 - 6 Months',
@@ -38,8 +38,8 @@ ROADMAP_META = {
     },
     'cloud-devops-roadmap': {
         'icon': 'bi-cloud-check-fill',
-        'color': '#059669',
-        'bg_gradient': 'linear-gradient(135deg, #047857 0%, #064e3b 100%)',
+        'color': '#1d4ed8',
+        'bg_gradient': 'linear-gradient(180deg, #0f172a 0%, #111827 100%)',
         'badge': 'Enterprise Essential',
         'tagline': 'Master Linux systems administration, Docker containerization, automated GitHub Actions CI/CD, and Kubernetes orchestration.',
         'estimated_duration': '4 - 6 Months',
@@ -48,8 +48,8 @@ ROADMAP_META = {
     },
     'cybersecurity-roadmap': {
         'icon': 'bi-shield-lock-fill',
-        'color': '#dc2626',
-        'bg_gradient': 'linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%)',
+        'color': '#1d4ed8',
+        'bg_gradient': 'linear-gradient(180deg, #0f172a 0%, #111827 100%)',
         'badge': 'Mission Critical',
         'tagline': 'Learn networking fundamentals, OWASP Top 10 web vulnerabilities, SQLi/XSS defense, and hands-on ethical hacking penetration testing.',
         'estimated_duration': '5 - 7 Months',
@@ -58,8 +58,8 @@ ROADMAP_META = {
     },
     'data-engineering-roadmap': {
         'icon': 'bi-database-fill-gear',
-        'color': '#d97706',
-        'bg_gradient': 'linear-gradient(135deg, #b45309 0%, #78350f 100%)',
+        'color': '#1d4ed8',
+        'bg_gradient': 'linear-gradient(180deg, #0f172a 0%, #111827 100%)',
         'badge': 'High Growth',
         'tagline': 'From relational SQL modeling and normalization to high-throughput REST APIs and Apache Kafka event-driven architectures.',
         'estimated_duration': '4 - 6 Months',
@@ -68,8 +68,8 @@ ROADMAP_META = {
     },
     'cs-foundations-roadmap': {
         'icon': 'bi-mortarboard-fill',
-        'color': '#8b5cf6',
-        'bg_gradient': 'linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%)',
+        'color': '#1d4ed8',
+        'bg_gradient': 'linear-gradient(180deg, #0f172a 0%, #111827 100%)',
         'badge': 'Core Foundations',
         'tagline': 'Harvard CS50 computational thinking, memory and pointers, Big-O algorithmic complexity, data structures, and Figma design systems.',
         'estimated_duration': '3 - 5 Months',
@@ -77,6 +77,17 @@ ROADMAP_META = {
         'skills': ['Binary & Memory', 'C Programming', 'Algorithms & Big-O', 'Data Structures (Trees/Lists)', 'Figma Design']
     }
 }
+
+@catalog_bp.route('/terms')
+def terms_of_service():
+    """Public Terms of Service page."""
+    return render_template('catalog/terms.html')
+
+
+@catalog_bp.route('/privacy')
+def privacy_policy():
+    """Public Privacy Policy page."""
+    return render_template('catalog/privacy.html')
 
 @catalog_bp.route('/dashboard')
 def dashboard_shortcut():

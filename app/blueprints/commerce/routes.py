@@ -74,7 +74,7 @@ def apply_coupon():
             flash('Coupon has expired or usage limit exceeded.', 'danger')
         else:
             session['coupon_code'] = coupon.code
-            flash(f"Coupon '{coupon.code}' applied ({coupon.discount_percent}% off)! 🎉", 'success')
+            flash(f"Coupon '{coupon.code}' applied ({coupon.discount_percent}% off).", 'success')
 
     return redirect(url_for('commerce.cart'))
 

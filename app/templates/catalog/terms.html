@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Terms of Service{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="mb-4 pb-3 border-bottom">
+        <span class="hero-eyebrow text-primary mb-2 d-inline-block">Legal</span>
+        <h1 class="h2 fw-bold mb-1">Terms of Service</h1>
+        <p class="text-muted small mb-0">Last updated: January 2027</p>
+      </div>
+
+      <div class="card border p-4 p-md-5 d-flex flex-column gap-4">
+        <section>
+          <h2 class="h5 fw-bold mb-2">1. Using LearnHub</h2>
+          <p class="text-secondary mb-0">
+            LearnHub is an educational Learning Management System providing structured career roadmaps, curated video lessons, quizzes, assignments, community forums, and an in-browser Python practice lab. By creating an account or accessing the platform, you agree to use it lawfully and respectfully.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h5 fw-bold mb-2">2. Accounts &amp; Roles</h2>
+          <p class="text-secondary mb-0">
+            You are responsible for keeping your login credentials confidential and for activity under your account. Accounts are assigned a role (Student, Instructor, or Administrator) with specific permissions. We may suspend accounts that attempt to bypass access controls, disrupt services, or upload malicious files.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h5 fw-bold mb-2">3. Course Content &amp; Third-Party Video Embeds</h2>
+          <p class="text-secondary mb-0">
+            LearnHub curates and organizes educational material, including embedded video lectures hosted on YouTube. Third-party videos remain the property of their respective creators and are subject to YouTube's terms. Instructors retain responsibility for original materials, assignments, and quizzes they publish.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h5 fw-bold mb-2">4. Simulated Checkout Notice</h2>
+          <p class="text-secondary mb-0">
+            LearnHub's shopping cart, coupon system, and checkout workflow operate in <strong>simulated sandbox mode</strong> for demonstration and coursework purposes. No real credit card details are collected and no real financial charges are processed.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h5 fw-bold mb-2">5. Interactive Code Lab</h2>
+          <p class="text-secondary mb-0">
+            Python coding challenges run client-side inside your web browser using Pyodide (WebAssembly). Do not submit sensitive credentials, personal secrets, or malicious scripts into the code editor or assignment uploads.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h5 fw-bold mb-2">6. Certificates &amp; Badges</h2>
+          <p class="text-secondary mb-0">
+            Completion certificates and badges verify completion of coursework recorded inside LearnHub. They represent self-paced learning achievements on this platform and do not constitute formal academic accreditation.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h5 fw-bold mb-2">7. Changes &amp; Availability</h2>
+          <p class="text-secondary mb-0">
+            LearnHub is provided on an &ldquo;as is&rdquo; basis without warranties of uninterrupted availability. We may update features or these terms as the platform evolves. Continued use after updates constitutes acceptance of the revised terms.
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

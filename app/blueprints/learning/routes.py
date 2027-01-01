@@ -208,7 +208,7 @@ def enroll_all_roadmap(slug):
     if enrolled_count > 0:
         db.session.commit()
         log_action(current_user, 'enroll_roadmap', 'Roadmap', roadmap.id, f"Enrolled in {enrolled_count} courses of roadmap '{roadmap.title}'")
-        flash(f"🎉 Great choice! You are now enrolled in all {enrolled_count} stages of {roadmap.title}.", 'success')
+        flash(f"Enrolled in {enrolled_count} stages of {roadmap.title}.", 'success')
     else:
         flash(f"You are already enrolled in all active stages of this roadmap!", 'info')
 

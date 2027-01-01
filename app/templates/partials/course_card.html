@@ -10,7 +10,7 @@
   {% endif %}
 {% endif %}
 
-<div class="card h-100 course-card shadow-sm border-0">
+<div class="card h-100 course-card border">
   <div class="course-card-thumb-wrap">
     <a href="{{ url_for('catalog.detail', course_id=course.id) }}{{ preview_qs }}" class="d-block w-100 h-100 position-relative text-decoration-none">
       <img src="{{ course.thumbnail_url }}"

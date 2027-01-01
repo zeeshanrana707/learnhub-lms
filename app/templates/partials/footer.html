@@ -21,6 +21,10 @@
           <a href="{{ url_for('auth.login') }}" class="text-secondary text-decoration-none">Sign In</a>
         {% endif %}
         <span class="opacity-40">•</span>
+        <a href="{{ url_for('catalog.terms_of_service') }}" class="text-secondary text-decoration-none">Terms</a>
+        <span class="opacity-40">&middot;</span>
+        <a href="{{ url_for('catalog.privacy_policy') }}" class="text-secondary text-decoration-none">Privacy</a>
+        <span class="opacity-40">&middot;</span>
         <span class="text-muted">&copy; {{ current_year }} LearnHub</span>
       </div>
     </div>

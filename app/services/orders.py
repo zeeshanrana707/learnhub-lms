@@ -103,7 +103,7 @@ def process_checkout(user: User, course_ids: list, coupon_code: str = None, paym
         # 6. Send notification
         notif = Notification(
             user_id=user.id,
-            title="Order Confirmed! 🚀",
+            title="Order Confirmed",
             message=f"Your order #{order.id} for ${total:.2f} was successful. Courses have been added to your My Learning page.",
             link=f"/shop/order/{order.id}"
         )
