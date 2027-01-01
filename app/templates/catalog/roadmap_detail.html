@@ -90,13 +90,16 @@
             Follow this roadmap in order. Complete each stage's topic videos and quizzes to unlock the next level!
           </div>
           {% if courses %}
-            <a href="{{ url_for('learning.start_course', course_id=courses[0].id) }}" class="btn-stage-launch w-100">
-              <span class="btn-stage-launch-icon">
-                <i class="bi bi-play-fill"></i>
-              </span>
-              <span>Start Stage 1</span>
-              <i class="bi bi-arrow-right btn-stage-launch-arrow ms-auto"></i>
-            </a>
+            <form method="POST" action="{{ url_for('learning.start_course', course_id=courses[0].id) }}" class="w-100">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn-stage-launch w-100">
+                <span class="btn-stage-launch-icon">
+                  <i class="bi bi-play-fill"></i>
+                </span>
+                <span>Start Stage 1</span>
+                <i class="bi bi-arrow-right btn-stage-launch-arrow ms-auto"></i>
+              </button>
+            </form>
           {% endif %}
         </div>
       </div>
@@ -222,10 +225,13 @@
                   <i class="bi bi-lock-fill btn-stage-action-icon"></i>
                 </button>
               {% else %}
-                <a href="{{ url_for('learning.start_course', course_id=course.id) }}" class="btn-stage-action btn-stage-start w-100 btn-shimmer">
-                  <span class="btn-stage-action-text">Ready to Start</span>
-                  <i class="bi bi-play-fill btn-stage-action-icon"></i>
-                </a>
+                <form method="POST" action="{{ url_for('learning.start_course', course_id=course.id) }}" class="w-100">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn-stage-action btn-stage-start w-100 btn-shimmer">
+                    <span class="btn-stage-action-text">Ready to Start</span>
+                    <i class="bi bi-play-fill btn-stage-action-icon"></i>
+                  </button>
+                </form>
               {% endif %}
 
               <!-- Preview Syllabus Modal Trigger -->
@@ -293,10 +299,13 @@
           </div>
 
           <div class="d-flex align-items-center gap-2">
-            <a href="{{ url_for('learning.start_course', course_id=course.id) }}" class="btn-modern-primary">
-              <i class="bi bi-play-circle-fill"></i>
-              <span>Watch in Video Player</span>
-            </a>
+            <form method="POST" action="{{ url_for('learning.start_course', course_id=course.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn-modern-primary">
+                <i class="bi bi-play-circle-fill"></i>
+                <span>Watch in Video Player</span>
+              </button>
+            </form>
             <a href="{{ url_for('catalog.detail', course_id=course.id) }}{{ preview_qs }}" class="btn-modern-secondary">
               <i class="bi bi-info-circle"></i>
               <span>Course Details</span>
@@ -367,9 +376,12 @@
             <div class="small text-muted">
               <i class="bi bi-award text-success me-1"></i> Earn certificate upon completing all {{ course.total_lessons }} topics & quizzes
             </div>
-            <a href="{{ url_for('learning.start_course', course_id=course.id) }}" class="btn-modern-success">
-              <i class="bi bi-play-circle-fill"></i> Launch Video Hub
-            </a>
+            <form method="POST" action="{{ url_for('learning.start_course', course_id=course.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn-modern-success">
+                <i class="bi bi-play-circle-fill"></i> Launch Video Hub
+              </button>
+            </form>
           </div>
         </div>
       </div>
@@ -425,9 +437,12 @@
           </div>
           <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-between">
             <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
-            <a href="{{ url_for('learning.start_course', course_id=course.id) }}" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold btn-shimmer">
-              <i class="bi bi-play-fill me-1"></i>Open Stage
-            </a>
+            <form method="POST" action="{{ url_for('learning.start_course', course_id=course.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold btn-shimmer">
+                <i class="bi bi-play-fill me-1"></i>Open Stage
+              </button>
+            </form>
           </div>
         </div>
       </div>

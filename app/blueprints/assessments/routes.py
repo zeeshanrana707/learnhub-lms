@@ -13,7 +13,11 @@ from app.forms.assessments import (
     AssignmentForm, SubmissionForm, RubricForm, RubricCriterionForm, GradeForm
 )
 from app.services.grading import grade_quiz_attempt, grade_submission
-from app.utils.decorators import instructor_or_admin_required
+from app.utils.decorators import (
+    instructor_or_admin_required,
+    permission_required,
+    rubric_owner_required,
+)
 from app.utils.helpers import log_action, save_file
 
 assessments_bp = Blueprint('assessments', __name__, url_prefix='/assess')
@@ -184,6 +188,8 @@ def add_question_option(question_id):
 @instructor_or_admin_required
 def delete_question_option(option_id):
     opt = QuestionOption.query.get_or_404(option_id)
+    if not current_user.is_admin and not opt.question.quiz.course.is_instructor(current_user.id):
+        abort(403)
     qid = opt.question_id
     db.session.delete(opt)
     db.session.commit()
@@ -196,6 +202,8 @@ def delete_question_option(option_id):
 @instructor_or_admin_required
 def delete_question(question_id):
     q = Question.query.get_or_404(question_id)
+    if not current_user.is_admin and not q.quiz.course.is_instructor(current_user.id):
+        abort(403)
     quiz_id = q.quiz_id
     db.session.delete(q)
     db.session.commit()
@@ -277,6 +285,7 @@ def create_rubric():
 @assessments_bp.route('/rubric/<int:rubric_id>/edit', methods=['GET', 'POST'])
 @login_required
 @instructor_or_admin_required
+@rubric_owner_required
 def edit_rubric(rubric_id):
     rubric = Rubric.query.get_or_404(rubric_id)
     form = RubricForm(obj=rubric)
@@ -294,6 +303,7 @@ def edit_rubric(rubric_id):
 @assessments_bp.route('/rubric/<int:rubric_id>/criterion/new', methods=['POST'])
 @login_required
 @instructor_or_admin_required
+@rubric_owner_required
 def add_rubric_criterion(rubric_id):
     rubric = Rubric.query.get_or_404(rubric_id)
     form = RubricCriterionForm()
@@ -315,6 +325,8 @@ def add_rubric_criterion(rubric_id):
 @instructor_or_admin_required
 def delete_criterion(criterion_id):
     crit = RubricCriterion.query.get_or_404(criterion_id)
+    if not current_user.is_admin and crit.rubric.created_by != current_user.id:
+        abort(403)
     rid = crit.rubric_id
     db.session.delete(crit)
     db.session.commit()
@@ -369,7 +381,11 @@ def view_assignment(id):
     if form.validate_on_submit():
         file_path = None
         if form.file.data:
-            file_path = save_file(form.file.data, subfolder='assignments')
+            try:
+                file_path = save_file(form.file.data, subfolder='assignments')
+            except ValueError as ve:
+                flash(str(ve), 'danger')
+                return redirect(url_for('assessments.view_assignment', id=assignment.id))
 
         # Check due date
         now = datetime.now()
@@ -413,6 +429,7 @@ def view_assignment(id):
 @assessments_bp.route('/grading-queue')
 @login_required
 @instructor_or_admin_required
+@permission_required('grade_submissions')
 def grading_queue():
     if current_user.is_admin:
         courses = Course.query.all()
@@ -437,6 +454,7 @@ def grading_queue():
 @assessments_bp.route('/submission/<int:id>/grade', methods=['GET', 'POST'])
 @login_required
 @instructor_or_admin_required
+@permission_required('grade_submissions')
 def grade_single_submission(id):
     sub = Submission.query.get_or_404(id)
     assignment = sub.assignment

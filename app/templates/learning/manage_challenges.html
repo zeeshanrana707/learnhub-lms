@@ -385,6 +385,7 @@
 }
 </style>
 
+<script src="{{ url_for('static', filename='js/code_lab_runner.js') }}"></script>
 <script>
 // === 1. Auto-Generate Smart Templates ===
 function autoGenerateTemplate() {
@@ -487,29 +488,31 @@ function runSandboxTest(diff) {
     return;
   }
 
-  fetch("{{ url_for('learning.evaluate_code') }}", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-CSRFToken": "{{ csrf_token() }}"
-    },
-    body: JSON.stringify({
-      lesson_id: {{ lesson.id }},
-      difficulty: diff,
-      code: code
-    })
+  const esc = (window.LearnHubCodeRunner && window.LearnHubCodeRunner.escapeHtml) || (s => String(s ?? ''));
+  const approach = (document.getElementById(`${diff}_approach`)?.value || 'function').trim();
+  const identName = (document.getElementById(`${diff}_function_name`)?.value || 'solution').trim();
+  const challengePayload = {
+    approach: approach,
+    function_name: identName,
+    class_name: identName,
+    target_variable: identName,
+    test_cases: testCases
+  };
+
+  window.LearnHubCodeRunner.evaluate({
+    code: code,
+    challenge: challengePayload
   })
-  .then(res => res.json())
   .then(resData => {
     let html = '';
     if (resData.passed) {
-      html += `<div class="alert alert-success d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill fs-4"></i><div><strong>All Test Assertions Passed!</strong> Solution code compiled cleanly.</div></div>`;
+      html += `<div class="alert alert-success d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill fs-4"></i><div><strong>All Test Assertions Passed!</strong> Solution code compiled cleanly in browser Pyodide sandbox.</div></div>`;
     } else {
-      html += `<div class="alert alert-danger d-flex align-items-center gap-2"><i class="bi bi-x-circle-fill fs-4"></i><div><strong>Tests Failed or Runtime Error:</strong> ${resData.message || ''}</div></div>`;
+      html += `<div class="alert alert-danger d-flex align-items-center gap-2"><i class="bi bi-x-circle-fill fs-4"></i><div><strong>Tests Failed or Runtime Error:</strong> ${esc(resData.message || '')}</div></div>`;
     }
 
     if (resData.error) {
-      html += `<div class="p-3 bg-dark text-danger font-monospace rounded mb-3 small"><pre class="mb-0 text-white">${resData.error}</pre></div>`;
+      html += `<div class="p-3 bg-dark text-danger font-monospace rounded mb-3 small"><pre class="mb-0 text-white">${esc(resData.error)}</pre></div>`;
     }
 
     if (resData.test_results && resData.test_results.length > 0) {
@@ -519,7 +522,7 @@ function runSandboxTest(diff) {
         const icon = tr.passed ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger';
         html += `
           <li class="list-group-item ${bg} d-flex justify-content-between align-items-center">
-            <div><i class="bi ${icon} me-2"></i><strong>${tr.desc || 'Case'}</strong></div>
+            <div><i class="bi ${icon} me-2"></i><strong>${esc(tr.desc || 'Case')}</strong></div>
             <span class="badge ${tr.passed ? 'bg-success' : 'bg-danger'}">${tr.passed ? 'PASSED' : 'FAILED'}</span>
           </li>
         `;
@@ -530,7 +533,7 @@ function runSandboxTest(diff) {
     content.innerHTML = html;
   })
   .catch(err => {
-    content.innerHTML = `<div class="alert alert-danger">Error contacting test runner: ${err}</div>`;
+    content.innerHTML = `<div class="alert alert-danger">Error contacting browser test runner: ${esc(err)}</div>`;
   });
 }
 </script>

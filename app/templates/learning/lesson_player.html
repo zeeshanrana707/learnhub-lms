@@ -356,6 +356,9 @@ Click "Run & Test Code" or "Run Input" to execute your Python solution. Captured
   </div>
 </div>
 
+<!-- Client-Side Pyodide Code Lab Runner -->
+<script src="{{ url_for('static', filename='js/code_lab_runner.js') }}"></script>
+
 <!-- JavaScript for Theater Mode Interactive Programming Quiz -->
 <script>
 const playerLessonId = {{ lesson.id }};
@@ -595,24 +598,18 @@ function runPlayerCode(isCustomInputOnly) {
     consoleBadge.innerHTML = '<span class="spinner-border spinner-border-sm me-1" style="width: 10px; height: 10px;"></span> Running...';
   }
 
-  fetch('/learn/api/evaluate_code', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': playerCsrfToken
-    },
-    body: JSON.stringify({
-      lesson_id: playerLessonId,
-      difficulty: playerDifficulty,
-      code: code,
-      custom_input: (isCustomInputOnly || customInputVal) ? customInputVal : null
-    })
+  window.LearnHubCodeRunner.evaluate({
+    code: code,
+    challenge: (playerQuizData.challenges || {})[playerDifficulty] || {},
+    customInput: (isCustomInputOnly || customInputVal) ? customInputVal : null
   })
-  .then(res => res.json())
   .then(data => {
     if (spinner) spinner.classList.add('d-none');
     if (runBtn) runBtn.disabled = false;
     if (customRunBtn) customRunBtn.disabled = false;
+    if (data && data.passed) {
+      window.LearnHubCodeRunner.recordChallengePass(playerLessonId, playerDifficulty, playerCsrfToken);
+    }
 
     // 1. Update Console & Terminal Output
     if (consoleBadge && consoleBody) {
@@ -720,7 +717,7 @@ function runPlayerCode(isCustomInputOnly) {
                 <strong class="${tr.passed ? 'text-success' : 'text-danger'}">
                   <i class="bi ${tr.passed ? 'bi-check-circle-fill' : 'bi-x-circle-fill'} me-1"></i>Test ${tr.test_num}:
                 </strong>
-                <span class="text-dark fw-semibold">${tr.desc}</span>
+                <span class="text-dark fw-semibold">${escapeHtml(tr.desc)}</span>
                 <div class="text-muted mt-1" style="font-size: 0.75rem;">
                   <span>Input: <code>${escapeHtml(tr.input)}</code></span> | 
                   <span>Expected: <code>${escapeHtml(tr.expected)}</code></span>
@@ -784,7 +781,8 @@ function onTheaterPlayerReadyOrChange(event) {
   if (!sec || sec <= 0) return;
   const mins = Math.max(1, Math.round(sec / 60));
 
-  // Sync to backend to persist
+  // Sync to backend to persist (instructors/admins only)
+  {% if is_owner %}
   fetch(`/learn/api/sync_lesson_duration/${playerLessonId}`, {
     method: 'POST',
     headers: {
@@ -793,6 +791,7 @@ function onTheaterPlayerReadyOrChange(event) {
     },
     body: JSON.stringify({ duration_min: mins, duration_sec: sec })
   }).catch(() => {});
+  {% endif %}
 }
 </script>
 {% endblock %}

@@ -1,5 +1,6 @@
 import os
 import re
+import uuid
 import unicodedata
 import difflib
 from datetime import datetime, timezone
@@ -45,14 +46,62 @@ def allowed_file(filename: str) -> bool:
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in allowed
 
 
+def _validate_file_signature(file_storage, ext: str) -> bool:
+    """Validate uploaded file content matches its declared extension."""
+    stream = file_storage.stream
+    pos = stream.tell()
+    try:
+        stream.seek(0)
+        head = stream.read(32)
+    finally:
+        stream.seek(pos)
+
+    if not head:
+        return False
+
+    if ext == 'pdf':
+        return head.startswith(b'%PDF-')
+    if ext == 'png':
+        return head.startswith(b'\x89PNG\r\n\x1a\n')
+    if ext in ('jpg', 'jpeg'):
+        return head.startswith(b'\xff\xd8\xff')
+    if ext in ('zip', 'docx'):
+        return head.startswith((b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08'))
+    if ext == 'doc':
+        return head.startswith(b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1')
+    if ext in ('txt', 'py'):
+        if b'\x00' in head:
+            return False
+        try:
+            head.decode('utf-8')
+            return True
+        except UnicodeDecodeError:
+            return False
+    return False
+
+
 def save_file(file_storage, subfolder: str = 'submissions') -> str:
-    """Save an uploaded file safely and return its relative URL/path."""
-    filename = secure_filename(file_storage.filename)
-    if not filename:
-        return ''
-    # prefix timestamp to prevent collisions
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    unique_filename = f"{timestamp}_{filename}"
+    """Validate and save an uploaded file with a non-guessable UUID filename."""
+    if not file_storage or not file_storage.filename:
+        raise ValueError('No file selected for upload.')
+
+    if not allowed_file(file_storage.filename):
+        allowed = sorted(current_app.config.get('ALLOWED_EXTENSIONS', set()))
+        raise ValueError(f"Unsupported file type. Allowed formats: {', '.join(allowed)}")
+
+    if not re.fullmatch(r'[a-zA-Z0-9_-]+', subfolder or ''):
+        raise ValueError('Invalid upload folder.')
+
+    safe_name = secure_filename(file_storage.filename)
+    if not safe_name or '.' not in safe_name:
+        raise ValueError('Invalid filename.')
+
+    ext = safe_name.rsplit('.', 1)[1].lower()
+    if not _validate_file_signature(file_storage, ext):
+        raise ValueError('Uploaded file content does not match its file extension.')
+
+    timestamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
+    unique_filename = f"{timestamp}_{uuid.uuid4().hex[:12]}.{ext}"
     target_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], subfolder)
     os.makedirs(target_dir, exist_ok=True)
     full_path = os.path.join(target_dir, unique_filename)

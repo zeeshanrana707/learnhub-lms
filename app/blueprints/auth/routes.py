@@ -1,16 +1,34 @@
 from datetime import datetime, timezone
+import hashlib
+import hmac
+from urllib.parse import urlparse
 from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app, session
 from flask_login import login_user, logout_user, login_required, current_user
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
 from app.extensions import db
 from app.models.users import User, Role, UserProfile
 from app.forms.auth import LoginForm, RegisterForm, ProfileForm, ChangePasswordForm, ResetPasswordRequestForm, ResetPasswordForm
+from app.services.mailer import is_mail_configured, send_password_reset_email
 from app.utils.helpers import log_action
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
 
+
 def get_serializer():
     return URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
+
+
+def _is_safe_next_url(target: str | None) -> bool:
+    """Allow only relative, single-slash in-app redirect paths."""
+    if not target or not target.startswith('/') or target.startswith('//') or target.startswith('/\\'):
+        return False
+    parsed = urlparse(target)
+    return not parsed.scheme and not parsed.netloc
+
+
+def _password_reset_fingerprint(user: User) -> str:
+    """Short fingerprint of current password hash so tokens become single-use once changed."""
+    return hashlib.sha256((user.password_hash or '').encode('utf-8')).hexdigest()[:16]
 
 
 @auth_bp.route('/register', methods=['GET', 'POST'])
@@ -40,19 +58,20 @@ def register():
         profile = UserProfile(user_id=user.id, full_name=form.username.data.strip())
         db.session.add(profile)
 
-        # If student, automatically enroll them in all published courses so their dashboard has all YouTube courses ready
+        # Auto-enroll new students only in free, published courses without prerequisites
         if role_name == 'student':
             from app.models.catalog import Course
             from app.models.content import Enrollment
             active_courses = Course.query.filter_by(status='published', is_active=True).all()
             for ac in active_courses:
-                db.session.add(Enrollment(
-                    user_id=user.id,
-                    course_id=ac.id,
-                    status='active',
-                    progress_pct=0.0,
-                    enrolled_at=datetime.now(timezone.utc)
-                ))
+                if ac.is_free and not ac.prerequisites:
+                    db.session.add(Enrollment(
+                        user_id=user.id,
+                        course_id=ac.id,
+                        status='active',
+                        progress_pct=0.0,
+                        enrolled_at=datetime.now(timezone.utc)
+                    ))
 
         db.session.commit()
 
@@ -67,7 +86,7 @@ def register():
 def login():
     if current_user.is_authenticated:
         next_url = request.args.get('next')
-        if next_url and next_url.startswith('/'):
+        if _is_safe_next_url(next_url):
             return redirect(next_url)
         return redirect_by_role(current_user)
 
@@ -80,13 +99,9 @@ def login():
             (func.lower(User.username) == login_val.lower())
         ).first()
 
-        if not user:
-            flash(f'No account found matching "{login_val}". Please verify your email or username, or create an account.', 'danger')
+        if not user or not user.check_password(form.password.data):
+            flash('Invalid username/email or password. Please try again.', 'danger')
             return render_template('auth/login.html', form=form)
-
-        if not user.check_password(form.password.data):
-            flash(f'Incorrect password for account "{user.username}". Please try again or use the link below to reset your password.', 'danger')
-            return render_template('auth/login.html', form=form, reset_email=user.email)
 
         if not user.is_active:
             flash('Your account has been deactivated. Please contact administrator.', 'danger')
@@ -100,7 +115,7 @@ def login():
 
         flash(f'Welcome back, {user.username}!', 'success')
         next_url = request.args.get('next')
-        if next_url and next_url.startswith('/'):
+        if _is_safe_next_url(next_url):
             return redirect(next_url)
         return redirect_by_role(user)
 
@@ -117,7 +132,7 @@ def redirect_by_role(user):
         return redirect(url_for('learning.my_learning'))
 
 
-@auth_bp.route('/logout', methods=['GET', 'POST'])
+@auth_bp.route('/logout', methods=['POST'])
 @login_required
 def logout():
     log_action(current_user, 'logout', 'User', current_user.id, f"User {current_user.username} logged out")
@@ -174,20 +189,39 @@ def reset_password_request():
         return redirect(url_for('catalog.index'))
 
     form = ResetPasswordRequestForm()
-    if request.method == 'GET' and request.args.get('email'):
-        form.email.data = request.args.get('email')
-
     if form.validate_on_submit():
+        if not is_mail_configured():
+            flash(
+                'Password reset email delivery is currently unavailable. Please contact an administrator for assistance.',
+                'warning'
+            )
+            return redirect(url_for('auth.login'))
+
         from sqlalchemy import func
         user = User.query.filter(func.lower(User.email) == form.email.data.strip().lower()).first()
-        if user:
+        if user and user.is_active:
             s = get_serializer()
-            token = s.dumps(user.email, salt='password-reset-salt')
-            flash(f'Account found for {user.email}! Please enter your new password below.', 'success')
-            return redirect(url_for('auth.reset_password_token', token=token))
-        else:
-            flash(f'No account registered with email "{form.email.data.strip()}". Please check your spelling or register.', 'warning')
-            return render_template('auth/reset_request.html', form=form)
+            payload = {
+                'uid': user.id,
+                'email': user.email,
+                'fp': _password_reset_fingerprint(user),
+            }
+            token = s.dumps(payload, salt='password-reset-salt')
+            reset_url = url_for('auth.reset_password_token', token=token, _external=True)
+            delivered, provider = send_password_reset_email(user.email, reset_url, user.username)
+            log_action(
+                user,
+                'request_password_reset',
+                'User',
+                user.id,
+                f"Password reset requested (delivered={delivered}, provider={provider})"
+            )
+
+        flash(
+            'If an active account is associated with that email address, a password reset link has been sent.',
+            'info'
+        )
+        return redirect(url_for('auth.login'))
 
     return render_template('auth/reset_request.html', form=form)
 
@@ -199,12 +233,25 @@ def reset_password_token(token):
 
     s = get_serializer()
     try:
-        email = s.loads(token, salt='password-reset-salt', max_age=3600)  # 1 hour
+        payload = s.loads(token, salt='password-reset-salt', max_age=3600)  # 1 hour
     except (SignatureExpired, BadSignature):
         flash('The password reset link is invalid or has expired.', 'danger')
         return redirect(url_for('auth.reset_password_request'))
 
-    user = User.query.filter_by(email=email).first_or_404()
+    if not isinstance(payload, dict) or not payload.get('uid') or not payload.get('email') or not payload.get('fp'):
+        flash('The password reset link is invalid or has expired.', 'danger')
+        return redirect(url_for('auth.reset_password_request'))
+
+    user = db.session.get(User, payload['uid'])
+    if (
+        not user
+        or not user.is_active
+        or user.email != payload['email']
+        or not hmac.compare_digest(_password_reset_fingerprint(user), str(payload['fp']))
+    ):
+        flash('The password reset link is invalid or has expired.', 'danger')
+        return redirect(url_for('auth.reset_password_request'))
+
     form = ResetPasswordForm()
     if form.validate_on_submit():
         user.set_password(form.new_password.data)

@@ -10,7 +10,7 @@ from app.models.recognition import Badge
 from app.models.admin import AuditLog, Setting
 from app.forms.admin import UserAdminForm, RoleForm, CouponForm, BadgeForm, SettingForm, RoadmapForm, RoadmapStageForm
 from app.forms.catalog import DepartmentForm, CategoryForm, TagForm
-from app.utils.decorators import admin_required
+from app.utils.decorators import admin_required, permission_required
 from app.utils.helpers import log_action, slugify
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
@@ -58,6 +58,7 @@ def dashboard():
 # --- USERS MANAGEMENT ---
 
 @admin_bp.route('/users')
+@permission_required('manage_users')
 def users_list():
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '').strip()
@@ -142,6 +143,7 @@ def toggle_user_active(user_id):
 # --- ROLES & PERMISSIONS ---
 
 @admin_bp.route('/roles', methods=['GET', 'POST'])
+@permission_required('manage_roles')
 def roles_list():
     form = RoleForm()
     permissions = Permission.query.order_by(Permission.code).all()
@@ -359,6 +361,7 @@ def settings():
 # --- AUDIT LOGS ---
 
 @admin_bp.route('/audit')
+@permission_required('view_audit')
 def audit_logs():
     page = request.args.get('page', 1, type=int)
     action_filter = request.args.get('action', '').strip()
