@@ -28,7 +28,7 @@ def issue_certificate_if_eligible(enrollment: Enrollment) -> Certificate | None:
 
     notif = Notification(
         user_id=enrollment.user_id,
-        title="Certificate Issued! 🎓",
+        title="Certificate Issued",
         message=f"Congratulations! You have successfully completed '{enrollment.course.title}'. Your certificate is now available.",
         link=f"/learn/certificate/{cert.code}"
     )

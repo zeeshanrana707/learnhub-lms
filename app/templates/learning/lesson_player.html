@@ -31,8 +31,8 @@
         <!-- Video Embed Rendering -->
         {% set yt_embed = lesson.content | youtube_embed %}
         {% if yt_embed %}
-          <div class="ratio ratio-16x9 mb-4 rounded-3 overflow-hidden shadow border">
-            <iframe id="theaterYtPlayer" src="{{ yt_embed }}?enablejsapi=1&rel=0&modestbranding=1" title="{{ lesson.title }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          <div class="ratio ratio-16x9 mb-4 rounded-3 overflow-hidden border skeleton-video-wrap">
+            <iframe id="theaterYtPlayer" src="{{ yt_embed }}?enablejsapi=1&rel=0&modestbranding=1" title="{{ lesson.title }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen onload="this.parentElement.classList.remove('skeleton-video-wrap')"></iframe>
           </div>
         {% endif %}
 
@@ -136,7 +136,7 @@
                   <button type="button" class="btn btn-outline-primary fw-semibold" id="btnPlayerDiffIntermediate" onclick="selectPlayerDifficulty('intermediate');">
                     <i class="bi bi-layers me-1"></i> Intermediate (Engineering)
                   </button>
-                  <button type="button" class="btn btn-outline-purple text-dark fw-semibold" id="btnPlayerDiffAdvance" onclick="selectPlayerDifficulty('advance');" style="border-color: #7c3aed;">
+                  <button type="button" class="btn btn-outline-dark fw-semibold" id="btnPlayerDiffAdvance" onclick="selectPlayerDifficulty('advance');">
                     <i class="bi bi-lightning-fill text-warning me-1"></i> Advance (Algorithmic)
                   </button>
                 </div>
@@ -387,9 +387,8 @@ function selectPlayerDifficulty(diff) {
   const badgeEl = document.getElementById('playerChallengeDiffBadge');
   if (badgeEl) {
     badgeEl.innerText = diff.charAt(0).toUpperCase() + diff.slice(1);
-    badgeEl.className = 'badge fw-bold ' + (diff === 'basic' ? 'bg-success' : (diff === 'intermediate' ? 'bg-primary' : 'bg-purple text-white'));
-    if (diff === 'advance') badgeEl.style.backgroundColor = '#7c3aed';
-    else badgeEl.style.backgroundColor = '';
+    badgeEl.className = 'badge fw-bold ' + (diff === 'basic' ? 'bg-success' : (diff === 'intermediate' ? 'bg-primary' : 'bg-dark text-white'));
+    badgeEl.style.backgroundColor = '';
   }
 
   const titleEl = document.getElementById('playerChallengeTitle');
@@ -596,6 +595,14 @@ function runPlayerCode(isCustomInputOnly) {
   if (consoleBadge) {
     consoleBadge.className = 'badge bg-warning text-dark font-monospace';
     consoleBadge.innerHTML = '<span class="spinner-border spinner-border-sm me-1" style="width: 10px; height: 10px;"></span> Running...';
+  }
+  if (consoleBody) {
+    consoleBody.innerHTML = `
+      <div class="d-flex flex-column gap-2 py-1" role="status" aria-label="Running Python in browser">
+        <div class="skeleton skeleton-line" style="width: 65%; opacity: 0.35;"></div>
+        <div class="skeleton skeleton-line" style="width: 45%; opacity: 0.3;"></div>
+      </div>
+    `;
   }
 
   window.LearnHubCodeRunner.evaluate({

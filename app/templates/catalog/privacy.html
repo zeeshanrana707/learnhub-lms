@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Privacy Policy{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="mb-4 pb-3 border-bottom">
+        <span class="hero-eyebrow text-primary mb-2 d-inline-block">Legal</span>
+        <h1 class="h2 fw-bold mb-1">Privacy Policy</h1>
+        <p class="text-muted small mb-0">Last updated: January 2027</p>
+      </div>
+
+      <div class="card border p-4 p-md-5 d-flex flex-column gap-4">
+        <section>
+          <h2 class="h5 fw-bold mb-2">1. Information We Collect</h2>
+          <p class="text-secondary mb-2">When you register and use LearnHub, we store only the information needed to operate the LMS:</p>
+          <ul class="text-secondary mb-0">
+            <li>Account identifiers: username, email address, securely hashed password (never plaintext), and assigned role.</li>
+            <li>Optional profile details you choose to provide: full name, bio, phone number, and country.</li>
+            <li>Learning records: course enrollments, lesson progress, quiz attempts, assignment submissions, grades, certificates, reviews, forum posts, and direct messages.</li>
+            <li>Security &amp; audit logs: action timestamps, affected entities, and IP address for account protection and troubleshooting.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="h5 fw-bold mb-2">2. Cookies &amp; Local Storage</h2>
+          <p class="text-secondary mb-0">
+            LearnHub uses essential HTTP-only session and CSRF protection cookies to keep you signed in and protect form submissions. Your light/dark theme preference and autoplay setting are saved locally in your browser's <code>localStorage</code>.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h5 fw-bold mb-2">3. Browser-Side Code Execution</h2>
+          <p class="text-secondary mb-0">
+            Code you write in the interactive Python lab executes entirely inside your own browser using Pyodide (WebAssembly) in an isolated Web Worker. Your code is not sent to or executed on the LearnHub server; only challenge completion status is recorded when tests pass.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h5 fw-bold mb-2">4. Third-Party Services &amp; Embeds</h2>
+          <p class="text-secondary mb-0">
+            Pages may load static assets from public CDNs (Bootstrap, Google Fonts, jsDelivr/Pyodide) and embed YouTube videos. Those third-party services may receive standard browser request metadata (such as your IP address and referrer) according to their own privacy policies.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h5 fw-bold mb-2">5. File Uploads</h2>
+          <p class="text-secondary mb-0">
+            Assignment attachments are validated by file type and content signature, stored with randomized filenames, and served strictly as downloads to the submitting student, assigned course instructor, and administrators.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h5 fw-bold mb-2">6. Your Choices &amp; Data Deletion</h2>
+          <p class="text-secondary mb-0">
+            You can update your profile details or change your password at any time from your account profile page. To request export or deletion of your account data, contact your LearnHub site administrator.
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

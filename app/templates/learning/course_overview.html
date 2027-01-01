@@ -5,11 +5,10 @@
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <title>{{ course.title }} - Learning Hub & Video Console</title>
   
-  <!-- Inter Font & Material Symbols -->
+  <!-- Inter & Fira Code Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
   
   <!-- Bootstrap Icons for Supplemental Badges -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -275,7 +274,7 @@
     <div class="flex items-center gap-space-md min-w-0">
       <!-- Back to Course Detail -->
       <a href="{{ url_for('catalog.detail', course_id=course.id) }}" class="flex items-center gap-space-xs text-on-surface-variant hover:text-on-surface py-space-xs px-space-sm rounded-lg hover:bg-surface-container-low transition-colors" title="Back to Course Detail">
-        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        <i class="bi bi-arrow-left text-[20px]" aria-hidden="true"></i>
         <span class="font-label-lg text-label-lg hidden sm:inline">Course Detail</span>
       </a>
       
@@ -283,7 +282,7 @@
       
       <!-- LearnHub Platform Logo -->
       <a href="{{ url_for('catalog.index') }}" class="flex items-center gap-1.5 text-primary font-bold text-headline-sm hidden md:flex hover:opacity-80 transition-opacity">
-        <span class="material-symbols-outlined text-[22px]">school</span>
+        <i class="bi bi-mortarboard text-[22px]" aria-hidden="true"></i>
         <span>LearnHub</span>
       </a>
 
@@ -296,7 +295,7 @@
           <span class="font-label-sm text-label-sm text-on-surface-variant truncate" id="headerLectureTitle">
             {{ active_lesson.title if active_lesson else 'Curriculum Syllabus' }}
           </span>
-          <span id="headerLectureStatus" class="inline-flex items-center px-space-xs rounded-full bg-surface-container-high font-label-sm text-label-sm text-primary font-medium">
+          <span id="headerLectureStatus" class="inline-flex items-center px-space-xs rounded-full bg-surface-container-high font-label-sm text-label-sm text-primary font-medium whitespace-nowrap flex-shrink-0">
             {% if active_lesson and active_lesson.id in completed_lesson_ids %}Completed{% else %}In Progress{% endif %}
           </span>
         </div>
@@ -321,26 +320,26 @@
       <!-- Navigation Quick Links Dropdown -->
       <div class="relative group">
         <button class="flex items-center gap-space-xs py-space-xs px-space-sm rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md" type="button">
-          <span class="material-symbols-outlined text-[18px]">grid_view</span>
+          <i class="bi bi-grid text-[18px]" aria-hidden="true"></i>
           <span class="hidden lg:inline">Navigation</span>
-          <span class="material-symbols-outlined text-[16px]">expand_more</span>
+          <i class="bi bi-chevron-down text-[16px]" aria-hidden="true"></i>
         </button>
         <div class="absolute right-0 mt-1 w-52 bg-white rounded-xl shadow-xl border border-surface-container-high py-2 hidden group-hover:block transition-all z-50">
           <a href="{{ url_for('catalog.index') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-on-surface hover:bg-surface-container-low transition-colors">
-            <span class="material-symbols-outlined text-[18px] text-primary">explore</span> Course Catalog
+            <i class="bi bi-compass text-[18px] text-primary" aria-hidden="true"></i> Course Catalog
           </a>
           <a href="{{ url_for('catalog.roadmaps') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-on-surface hover:bg-surface-container-low transition-colors">
-            <span class="material-symbols-outlined text-[18px] text-tertiary">route</span> Career Roadmaps
+            <i class="bi bi-signpost-split text-[18px] text-tertiary" aria-hidden="true"></i> Career Roadmaps
           </a>
           <a href="{{ url_for('learning.my_learning') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-on-surface hover:bg-surface-container-low transition-colors">
-            <span class="material-symbols-outlined text-[18px] text-secondary">bookmark_manager</span> My Learning Hub
+            <i class="bi bi-bookmarks text-[18px] text-secondary" aria-hidden="true"></i> My Learning Hub
           </a>
           <a href="{{ url_for('assessments.student_grades') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-on-surface hover:bg-surface-container-low transition-colors">
-            <span class="material-symbols-outlined text-[18px] text-amber-600">card_membership</span> Student Grades
+            <i class="bi bi-award text-[18px] text-amber-600" aria-hidden="true"></i> Student Grades
           </a>
           <div class="my-1 border-t border-surface-container-high"></div>
           <a href="{{ url_for('community.course_forum', course_id=course.id) }}" class="flex items-center gap-2 px-4 py-2 text-sm text-on-surface hover:bg-surface-container-low transition-colors">
-            <span class="material-symbols-outlined text-[18px] text-emerald-600">forum</span> Course Forum
+            <i class="bi bi-chat-dots text-[18px] text-emerald-600" aria-hidden="true"></i> Course Forum
           </a>
         </div>
       </div>
@@ -364,34 +363,34 @@
       <nav class="flex flex-col gap-1" id="leftSyllabusNav">
         <button type="button" onclick="switchWorkspaceTab('video-section');" class="w-full flex items-center justify-between px-space-sm py-space-sm transition-colors bg-primary-container text-on-primary-container font-semibold rounded-lg text-left" id="navBtnVideo">
           <div class="flex items-center gap-space-sm truncate">
-            <span class="material-symbols-outlined text-[20px]">play_circle</span>
+            <i class="bi bi-play-circle text-[20px]" aria-hidden="true"></i>
             <span class="font-label-md text-label-md truncate">Lecture Video & Slides</span>
           </div>
         </button>
         <button type="button" onclick="switchWorkspaceTab('code-lab');" class="w-full flex items-center justify-between px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors text-left" id="navBtnLab">
           <div class="flex items-center gap-space-sm truncate">
-            <span class="material-symbols-outlined text-[20px]">terminal</span>
+            <i class="bi bi-terminal text-[20px]" aria-hidden="true"></i>
             <span class="font-label-md text-label-md truncate">Interactive Code Lab</span>
           </div>
         </button>
         <button type="button" onclick="switchWorkspaceTab('notes');" class="w-full flex items-center justify-between px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors text-left" id="navBtnNotes">
           <div class="flex items-center gap-space-sm truncate">
-            <span class="material-symbols-outlined text-[20px]">menu_book</span>
+            <i class="bi bi-book text-[20px]" aria-hidden="true"></i>
             <span class="font-label-md text-label-md truncate">Lecture Notes & Theory</span>
           </div>
         </button>
         <button type="button" onclick="switchWorkspaceTab('quizzes');" class="w-full flex items-center justify-between px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors text-left" id="navBtnQuizzes">
           <div class="flex items-center gap-space-sm truncate">
-            <span class="material-symbols-outlined text-[20px]">quiz</span>
+            <i class="bi bi-patch-question text-[20px]" aria-hidden="true"></i>
             <span class="font-label-md text-label-md truncate">Knowledge Assessment</span>
           </div>
         </button>
         <a href="{{ url_for('community.course_forum', course_id=course.id) }}" class="w-full flex items-center justify-between px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
           <div class="flex items-center gap-space-sm truncate">
-            <span class="material-symbols-outlined text-[20px]">forum</span>
+            <i class="bi bi-chat-dots text-[20px]" aria-hidden="true"></i>
             <span class="font-label-md text-label-md truncate">Peer Discussion</span>
           </div>
-          <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+          <i class="bi bi-box-arrow-up-right text-[16px]" aria-hidden="true"></i>
         </a>
       </nav>
     </div>
@@ -405,7 +404,7 @@
             Next Lecture
           </span>
         </div>
-        <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0">skip_next</span>
+        <i class="bi bi-skip-forward-fill text-primary text-[22px] flex-shrink-0" aria-hidden="true"></i>
       </div>
     </div>
   </aside>
@@ -433,7 +432,7 @@
         <div class="w-full bg-surface-container-low px-gutter py-2 flex items-center justify-between border-b border-surface-container-high">
           <div class="flex items-center gap-space-sm min-w-0">
             <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-tertiary text-on-tertiary shadow-sm">
-              <span class="material-symbols-outlined text-[14px]">bolt</span>
+              <i class="bi bi-lightning-fill text-[14px]" aria-hidden="true"></i>
             </span>
             <span class="font-label-md text-label-md text-on-surface truncate">
               <span class="font-semibold">Cloud Execution Sandbox Active:</span> Python 3.12, PyTorch & Interactive Test Runner instance ready for hardware profiling.
@@ -445,7 +444,7 @@
               Execution Engine: Idle (0.1s TTFT)
             </span>
             <span class="font-label-sm text-label-sm text-primary flex items-center gap-0.5 cursor-pointer hover:underline" onclick="switchWorkspaceTab('code-lab');">
-              Test Runner <span class="material-symbols-outlined text-[14px]">terminal</span>
+              Test Runner <i class="bi bi-terminal text-[14px]" aria-hidden="true"></i>
             </span>
           </div>
         </div>
@@ -463,21 +462,22 @@
                   {% set yt_embed = active_lesson.content | youtube_embed %}
                   
                   <!-- Main Visual Viewport (16:9 aspect) -->
-                  <div class="relative w-full aspect-video bg-inverse-surface flex items-center justify-center overflow-hidden">
+                  <div class="relative w-full aspect-video bg-inverse-surface flex items-center justify-center overflow-hidden animate-pulse" id="videoViewportSkeleton">
                     <!-- YouTube Iframe -->
                     <iframe id="mainCourseVideoPlayer"
                             class="w-full h-full absolute inset-0 border-0 z-0"
                             src="{% if yt_embed %}{{ yt_embed }}?enablejsapi=1&rel=0&modestbranding=1&autoplay=0&origin={{ request.host_url.rstrip('/') | urlencode }}{% else %}https://www.youtube.com/embed/LfaMVlDaQ24?enablejsapi=1{% endif %}"
                             title="{{ active_lesson.title }}"
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowfullscreen>
+                            allowfullscreen
+                            onload="document.getElementById('videoViewportSkeleton')?.classList.remove('animate-pulse')">
                     </iframe>
 
                     <!-- Top Floating HUD Overlay -->
                     <div class="absolute top-3 left-3 right-3 flex items-start justify-between pointer-events-none z-10">
                       <!-- Architectural Insight Pill -->
-                      <div class="pointer-events-auto bg-inverse-surface/85 backdrop-blur-md px-3 py-1.5 rounded-lg shadow-md flex items-center gap-2 border border-white/10">
-                        <span class="w-2 h-2 rounded-full bg-tertiary-container animate-ping"></span>
+                      <div class="pointer-events-auto bg-inverse-surface/85 px-3 py-1.5 rounded-lg flex items-center gap-2 border border-white/10">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                         <span class="font-label-sm text-label-sm text-surface uppercase tracking-wider font-semibold" id="videoHudModule">{{ active_lesson.module.title }}</span>
                         <span class="h-3 w-[1px] bg-outline/40"></span>
                         <span class="font-label-sm text-label-sm text-surface-container-high truncate max-w-xs" id="videoHudTopic">{{ active_lesson.title }}</span>
@@ -486,7 +486,7 @@
                       <!-- Quick Action Buttons -->
                       <div class="pointer-events-auto flex items-center gap-2">
                         <button type="button" onclick="switchWorkspaceTab('code-lab');" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-blue-600 transition-colors shadow-md font-label-sm text-label-sm font-medium">
-                          <span class="material-symbols-outlined text-[16px]">terminal</span>
+                          <i class="bi bi-terminal text-[16px]" aria-hidden="true"></i>
                           <span>Launch Sync Code Lab</span>
                         </button>
                       </div>
@@ -507,19 +507,19 @@
                       <!-- Left Controls -->
                       <div class="flex items-center gap-space-sm">
                         <button type="button" onclick="togglePlayPauseVideo();" id="btnVideoPlayPause" aria-label="Play or Pause" class="text-surface hover:text-primary-fixed transition-colors flex items-center justify-center p-1 rounded hover:bg-white/10">
-                          <span class="material-symbols-outlined text-[24px]" id="iconPlayPause" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                          <i class="bi bi-play-fill text-[24px]" id="iconPlayPause" style="font-variation-settings: 'FILL' 1;" aria-hidden="true"></i>
                         </button>
                         <button type="button" onclick="seekRelative(-10);\" aria-label="Rewind 10 seconds" class="text-surface-dim hover:text-surface transition-colors flex items-center justify-center p-1 rounded hover:bg-white/10" title="Rewind 10s">
-                          <span class="material-symbols-outlined text-[20px]">replay_10</span>
+                          <i class="bi bi-rewind text-[20px]" aria-hidden="true"></i>
                         </button>
                         <button type="button" onclick="seekRelative(10);" aria-label="Forward 10 seconds" class="text-surface-dim hover:text-surface transition-colors flex items-center justify-center p-1 rounded hover:bg-white/10" title="Forward 10s">
-                          <span class="material-symbols-outlined text-[20px]">forward_10</span>
+                          <i class="bi bi-fast-forward text-[20px]" aria-hidden="true"></i>
                         </button>
 
                         <!-- Volume -->
                         <div class="flex items-center gap-1.5 ml-1">
                           <button type="button" onclick="toggleMuteVideo();" class="text-surface hover:text-surface-dim transition-colors p-1 rounded">
-                            <span class="material-symbols-outlined text-[20px]" id="iconVolume">volume_up</span>
+                            <i class="bi bi-volume-up-fill text-[20px]" id="iconVolume" aria-hidden="true"></i>
                           </button>
                         </div>
 
@@ -553,19 +553,19 @@
 
                         <!-- Theater Mode Link -->
                         <a id="theaterModeLink" href="{{ url_for('learning.lesson_player', lesson_id=active_lesson.id) }}" class="p-1 rounded text-surface-dim hover:text-surface transition-colors" title="Theater Mode View">
-                          <span class="material-symbols-outlined text-[18px]">picture_in_picture_alt</span>
+                          <i class="bi bi-pip text-[18px]" aria-hidden="true"></i>
                         </a>
 
                         <!-- Fullscreen -->
                         <button type="button" onclick="togglePlayerFullscreen();" class="p-1 rounded text-surface hover:text-primary-fixed transition-colors" title="Toggle Fullscreen">
-                          <span class="material-symbols-outlined text-[20px]">fullscreen</span>
+                          <i class="bi bi-arrows-fullscreen text-[20px]" aria-hidden="true"></i>
                         </button>
                       </div>
                     </div>
                   </div>
                 {% else %}
                   <div class="aspect-video bg-inverse-surface flex flex-col items-center justify-center text-white p-8 text-center">
-                    <span class="material-symbols-outlined text-[48px] text-slate-400 mb-2">videocam_off</span>
+                    <i class="bi bi-camera-video-off text-[48px] text-slate-400 mb-2" aria-hidden="true"></i>
                     <h3 class="text-lg font-semibold">No Video Lectures Available</h3>
                     <p class="text-slate-400 text-sm mt-1">The instructor has not added video lessons to this course yet.</p>
                   </div>
@@ -575,53 +575,53 @@
               <!-- Tabbed Interactive Workspace Area -->
               <div class="w-full bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col border border-surface-container-high" id="interactiveWorkspaceContainer">
                 <!-- Tab Navigation Bar -->
-                <div class="flex items-center justify-between px-space-md pt-space-xs bg-surface-container-low overflow-x-auto border-b border-surface-container-high">
-                  <div class="flex items-center gap-space-xs min-w-max" id="workspaceTabsHeader">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-space-md pt-space-xs bg-surface-container-low border-b border-surface-container-high">
+                  <div class="flex items-center gap-space-xs overflow-x-auto max-w-full" id="workspaceTabsHeader">
                     <!-- Active Tab: Interactive Code Lab -->
-                    <button type="button" onclick="switchWorkspaceTab('code-lab');" id="tabBtnCodeLab" class="flex items-center gap-2 px-space-md py-3 bg-surface-container-lowest text-primary font-label-md text-label-md font-semibold rounded-t-lg shadow-sm border-t-2 border-primary">
-                      <span class="material-symbols-outlined text-[18px] text-tertiary">terminal</span>
-                      <span>Interactive Code Lab (Python 3.12 / JS)</span>
-                      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <button type="button" onclick="switchWorkspaceTab('code-lab');" id="tabBtnCodeLab" class="flex items-center gap-2 px-space-md py-3 bg-surface-container-lowest text-primary font-label-md text-label-md font-semibold rounded-t-lg shadow-sm border-t-2 border-primary whitespace-nowrap flex-shrink-0">
+                      <i class="bi bi-terminal text-[18px] text-tertiary" aria-hidden="true"></i>
+                      <span>Code Lab (Python)</span>
+                      <span class="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0"></span>
                     </button>
                     <!-- Inactive Tabs -->
-                    <button type="button" onclick="switchWorkspaceTab('transcript');" id="tabBtnTranscript" class="flex items-center gap-2 px-space-md py-3 text-on-surface-variant hover:text-on-surface font-label-md text-label-md rounded-t-lg transition-colors">
-                      <span class="material-symbols-outlined text-[18px]">transcribe</span>
-                      <span>Synchronized Takeaways</span>
+                    <button type="button" onclick="switchWorkspaceTab('transcript');" id="tabBtnTranscript" class="flex items-center gap-2 px-space-md py-3 text-on-surface-variant hover:text-on-surface font-label-md text-label-md rounded-t-lg transition-colors whitespace-nowrap flex-shrink-0">
+                      <i class="bi bi-card-text text-[18px]" aria-hidden="true"></i>
+                      <span>Takeaways</span>
                     </button>
-                    <button type="button" onclick="switchWorkspaceTab('notes');" id="tabBtnNotes" class="flex items-center gap-2 px-space-md py-3 text-on-surface-variant hover:text-on-surface font-label-md text-label-md rounded-t-lg transition-colors">
-                      <span class="material-symbols-outlined text-[18px]">article</span>
-                      <span>Lecture Notes & Architecture</span>
+                    <button type="button" onclick="switchWorkspaceTab('notes');" id="tabBtnNotes" class="flex items-center gap-2 px-space-md py-3 text-on-surface-variant hover:text-on-surface font-label-md text-label-md rounded-t-lg transition-colors whitespace-nowrap flex-shrink-0">
+                      <i class="bi bi-file-text text-[18px]" aria-hidden="true"></i>
+                      <span>Lecture Notes</span>
                     </button>
-                    <button type="button" onclick="switchWorkspaceTab('quizzes');" id="tabBtnQuizzes" class="flex items-center gap-2 px-space-md py-3 text-on-surface-variant hover:text-on-surface font-label-md text-label-md rounded-t-lg transition-colors">
-                      <span class="material-symbols-outlined text-[18px]">quiz</span>
-                      <span>Course Quizzes ({{ course.quizzes|length }})</span>
+                    <button type="button" onclick="switchWorkspaceTab('quizzes');" id="tabBtnQuizzes" class="flex items-center gap-2 px-space-md py-3 text-on-surface-variant hover:text-on-surface font-label-md text-label-md rounded-t-lg transition-colors whitespace-nowrap flex-shrink-0">
+                      <i class="bi bi-patch-question text-[18px]" aria-hidden="true"></i>
+                      <span>Quizzes ({{ course.quizzes|length }})</span>
                     </button>
-                    <button type="button" onclick="switchWorkspaceTab('reviews');" id="tabBtnReviews" class="flex items-center gap-2 px-space-md py-3 text-on-surface-variant hover:text-on-surface font-label-md text-label-md rounded-t-lg transition-colors">
-                      <span class="material-symbols-outlined text-[18px]">star</span>
-                      <span>Rate & Reviews</span>
+                    <button type="button" onclick="switchWorkspaceTab('reviews');" id="tabBtnReviews" class="flex items-center gap-2 px-space-md py-3 text-on-surface-variant hover:text-on-surface font-label-md text-label-md rounded-t-lg transition-colors whitespace-nowrap flex-shrink-0">
+                      <i class="bi bi-star-fill text-[18px]" aria-hidden="true"></i>
+                      <span>Reviews</span>
                     </button>
                   </div>
 
                   <!-- Quick Code Sandbox Actions -->
-                  <div class="hidden sm:flex items-center gap-space-xs py-2" id="quickCodeActions">
-                    <button type="button" id="btnFormatCode" onclick="formatCodeEditor();" class="btn-tactile flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" title="Auto-format code indentation">
-                      <span class="material-symbols-outlined text-[16px]">format_align_left</span>
+                  <div class="hidden sm:flex items-center flex-wrap flex-shrink-0 gap-space-xs py-2" id="quickCodeActions">
+                    <button type="button" id="btnFormatCode" onclick="formatCodeEditor();" class="btn-tactile flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors whitespace-nowrap flex-shrink-0" title="Auto-format code indentation">
+                      <i class="bi bi-text-left text-[16px]" aria-hidden="true"></i>
                       <span>Format</span>
                     </button>
-                    <button type="button" onclick="resetStarterCode();" class="btn-tactile flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" title="Reset starter boilerplate">
-                      <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                    <button type="button" onclick="resetStarterCode();" class="btn-tactile flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors whitespace-nowrap flex-shrink-0" title="Reset starter boilerplate">
+                      <i class="bi bi-arrow-counterclockwise text-[16px]" aria-hidden="true"></i>
                       <span>Reset</span>
                     </button>
-                    <button type="button" onclick="copySolutionCode();" class="btn-tactile flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" title="Copy code">
-                      <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                    <button type="button" onclick="copySolutionCode();" class="btn-tactile flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors whitespace-nowrap flex-shrink-0" title="Copy code">
+                      <i class="bi bi-clipboard text-[16px]" aria-hidden="true"></i>
                       <span>Copy</span>
                     </button>
-                    <button type="button" onclick="downloadActiveSolution();" class="btn-tactile flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" title="Download solution code file">
-                      <span class="material-symbols-outlined text-[16px] text-tertiary">download</span>
+                    <button type="button" onclick="downloadActiveSolution();" class="btn-tactile flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors whitespace-nowrap flex-shrink-0" title="Download solution code file">
+                      <i class="bi bi-download text-[16px] text-tertiary" aria-hidden="true"></i>
                       <span>Export</span>
                     </button>
-                    <button type="button" id="runCodeBtn" onclick="runAndCheckCode();" class="btn-tactile flex items-center gap-1.5 px-space-md py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold hover:bg-blue-600 transition-colors shadow-sm" title="Run & Test Code (Shortcut: Ctrl + Enter)">
-                      <span class="material-symbols-outlined text-[16px]" id="runCodeIcon">play_arrow</span>
+                    <button type="button" id="runCodeBtn" onclick="runAndCheckCode();" class="btn-tactile flex items-center gap-1.5 px-space-md py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold hover:bg-blue-600 transition-colors shadow-sm whitespace-nowrap flex-shrink-0" title="Run & Test Code (Shortcut: Ctrl + Enter)">
+                      <i class="bi bi-play-fill text-[16px]" id="runCodeIcon" aria-hidden="true"></i>
                       <span id="runCodeText">Run & Test Code</span>
                       <span class="text-[10px] opacity-75 font-mono ml-1 hidden md:inline">Ctrl+↵</span>
                     </button>
@@ -661,14 +661,14 @@
                           {{ pq.language|upper if pq.language else 'PYTHON' }}
                         </span>
                         <button type="button" onclick="toggleHint();" class="text-xs text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded font-semibold transition-colors flex items-center gap-1 border border-amber-200">
-                          <span class="material-symbols-outlined text-[14px]">lightbulb</span> Hint
+                          <i class="bi bi-lightbulb text-[14px]" aria-hidden="true"></i> Hint
                         </button>
                         <button type="button" id="solutionToggleBtn" onclick="toggleSolution();" class="text-xs text-primary hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded font-semibold transition-colors flex items-center gap-1 border border-blue-200">
-                          <span class="material-symbols-outlined text-[14px]">visibility</span> Reveal Solution
+                          <i class="bi bi-eye text-[14px]" aria-hidden="true"></i> Reveal Solution
                         </button>
                         {% if is_owner and active_lesson %}
                           <a href="{{ url_for('learning.manage_lesson_challenges', lesson_id=active_lesson.id) }}" id="editChallengesLink" target="_blank" class="text-xs text-indigo-700 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded font-semibold transition-colors flex items-center gap-1 border border-indigo-200" title="Edit 3 Difficulty Level Programs for this lecture">
-                            <span class="material-symbols-outlined text-[14px]">edit_note</span> Edit 3-Tier Challenges
+                            <i class="bi bi-pencil-square text-[14px]" aria-hidden="true"></i> Edit 3-Tier Challenges
                           </a>
                         {% endif %}
                       </div>
@@ -691,7 +691,7 @@
                     <!-- Hint Box (Initially Hidden) -->
                     <div id="hintBox" class="hidden p-3 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-xs">
                       <div class="flex items-center gap-1.5 font-bold mb-1">
-                        <span class="material-symbols-outlined text-[16px] text-amber-600">lightbulb</span> Pedagogical Hint
+                        <i class="bi bi-lightbulb text-[16px] text-amber-600" aria-hidden="true"></i> Pedagogical Hint
                       </div>
                       <div id="hintText">Review the function parameters and edge case handling discussed in the lecture.</div>
                     </div>
@@ -700,7 +700,7 @@
                     <div id="solutionBox" class="hidden p-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-700 text-xs flex flex-col gap-2">
                       <div class="flex items-center justify-between">
                         <span class="font-bold text-emerald-400 flex items-center gap-1">
-                          <span class="material-symbols-outlined text-[16px]">check_circle</span> Verified Solution Boilerplate
+                          <i class="bi bi-check-circle-fill text-[16px]" aria-hidden="true"></i> Verified Solution Boilerplate
                         </span>
                         <button type="button" id="btnApplySolution" onclick="applySolutionToEditor();" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded transition-colors text-xs">
                           Insert into Editor
@@ -717,7 +717,7 @@
                     <div class="flex flex-col h-[340px]">
                       <div class="flex items-center justify-between px-space-sm py-1.5 bg-inverse-surface text-surface-dim font-label-sm text-label-sm border-b border-outline/20">
                         <div class="flex items-center gap-2">
-                          <span class="material-symbols-outlined text-[14px] text-tertiary-fixed">code</span>
+                          <i class="bi bi-code-slash text-[14px] text-tertiary-fixed" aria-hidden="true"></i>
                           <span class="font-mono text-surface" id="editorFileName">solution.{{ 'js' if pq.language == 'javascript' else 'py' }}</span>
                         </div>
                         <span class="font-label-sm text-label-sm text-tertiary-fixed-dim">Python 3.12 • Virtual Env</span>
@@ -757,14 +757,14 @@
                 <div id="tabContentTranscript" class="hidden p-space-lg flex flex-col gap-space-md">
                   {% set bd = active_lesson.breakdown if active_lesson else {} %}
                   <div class="flex items-center gap-2 mb-2">
-                    <span class="material-symbols-outlined text-primary text-[22px]">checklist</span>
+                    <i class="bi bi-list-check text-primary text-[22px]" aria-hidden="true"></i>
                     <h3 class="text-base font-bold text-on-surface">What You'll Master in This Lecture</h3>
                   </div>
                   <ul class="flex flex-col gap-2" id="activeTakeawaysList">
                     {% if bd.takeaways %}
                       {% for t in bd.takeaways %}
                         <li class="flex items-start gap-2 p-3 rounded-lg bg-surface-container-low border border-surface-container-high text-xs text-on-surface leading-relaxed">
-                          <span class="material-symbols-outlined text-emerald-600 text-[18px] flex-shrink-0 mt-0.5">check_circle</span>
+                          <i class="bi bi-check-circle-fill text-emerald-600 text-[18px] flex-shrink-0 mt-0.5" aria-hidden="true"></i>
                           <span>{{ t }}</span>
                         </li>
                       {% endfor %}
@@ -791,7 +791,7 @@
                   <!-- Architectural Components -->
                   <div class="flex flex-col gap-2">
                     <h4 class="text-sm font-bold text-on-surface flex items-center gap-2">
-                      <span class="material-symbols-outlined text-tertiary text-[18px]">view_in_ar</span>
+                      <i class="bi bi-box text-tertiary text-[18px]" aria-hidden="true"></i>
                       Key Architectural Components
                     </h4>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="activeComponentsGrid">
@@ -820,7 +820,7 @@
                 <div id="tabContentQuizzes" class="hidden p-space-lg flex flex-col gap-space-md">
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center gap-2">
-                      <span class="material-symbols-outlined text-primary text-[22px]">quiz</span>
+                      <i class="bi bi-patch-question text-primary text-[22px]" aria-hidden="true"></i>
                       <h3 class="text-base font-bold text-on-surface">Knowledge Assessments & Practice Tests</h3>
                     </div>
                     <span class="text-xs text-on-surface-variant">{{ course.quizzes|length }} Quizzes Available</span>
@@ -837,7 +837,7 @@
                           </div>
                           <a href="{{ url_for('assessments.take_quiz', quiz_id=quiz.id) }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-primary text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition-colors shadow-sm">
                             <span>Take Quiz</span>
-                            <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                            <i class="bi bi-arrow-right text-[14px]" aria-hidden="true"></i>
                           </a>
                         </div>
                       {% endfor %}
@@ -852,7 +852,7 @@
                 <!-- TAB 5 CONTENT: REVIEWS & FEEDBACK -->
                 <div id="tabContentReviews" class="hidden p-space-lg flex flex-col gap-space-md">
                   <h3 class="text-base font-bold text-on-surface flex items-center gap-2">
-                    <span class="material-symbols-outlined text-amber-500 text-[22px]">star</span>
+                    <i class="bi bi-star-fill text-amber-500 text-[22px]" aria-hidden="true"></i>
                     Course Rating & Learner Reviews
                   </h3>
 
@@ -891,7 +891,7 @@
                         {{ course.category.name if course.category else 'Computer Science' }}
                       </span>
                       <span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1" id="activeLessonDurationBadge">
-                        <span class="material-symbols-outlined text-[14px]">schedule</span>
+                        <i class="bi bi-clock text-[14px]" aria-hidden="true"></i>
                         {{ active_lesson.formatted_duration if active_lesson else '0:00' }}
                       </span>
                     </div>
@@ -922,17 +922,17 @@
                     {% if bd.takeaways %}
                       {% for takeaway in bd.takeaways[:4] %}
                         <div class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low border border-surface-container-high">
-                          <span class="material-symbols-outlined text-emerald-600 text-[20px] flex-shrink-0 mt-0.5">check_circle</span>
+                          <i class="bi bi-check-circle-fill text-emerald-600 text-[20px] flex-shrink-0 mt-0.5" aria-hidden="true"></i>
                           <span class="font-body-sm text-body-sm text-on-surface">{{ takeaway }}</span>
                         </div>
                       {% endfor %}
                     {% else %}
                       <div class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low border border-surface-container-high">
-                        <span class="material-symbols-outlined text-emerald-600 text-[20px] flex-shrink-0 mt-0.5">check_circle</span>
+                        <i class="bi bi-check-circle-fill text-emerald-600 text-[20px] flex-shrink-0 mt-0.5" aria-hidden="true"></i>
                         <span class="font-body-sm text-body-sm text-on-surface">Master theoretical fundamentals and architectural principles.</span>
                       </div>
                       <div class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low border border-surface-container-high">
-                        <span class="material-symbols-outlined text-emerald-600 text-[20px] flex-shrink-0 mt-0.5">check_circle</span>
+                        <i class="bi bi-check-circle-fill text-emerald-600 text-[20px] flex-shrink-0 mt-0.5" aria-hidden="true"></i>
                         <span class="font-body-sm text-body-sm text-on-surface">Implement hands-on coding solutions through the interactive test runner.</span>
                       </div>
                     {% endif %}
@@ -948,18 +948,18 @@
                        download
                        class="inline-flex items-center gap-1.5 px-space-sm py-1.5 rounded bg-surface-container text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm transition-colors shadow-sm border border-surface-container-high cursor-pointer"
                        title="Download Starter Code Solution">
-                      <span class="material-symbols-outlined text-[16px] text-tertiary">code</span>
+                      <i class="bi bi-code-slash text-[16px] text-tertiary" aria-hidden="true"></i>
                       <span id="attachedSolutionFilename">solution_runner.{{ 'js' if (active_lesson and active_lesson.programming_quiz and active_lesson.programming_quiz.language == 'javascript') else 'py' }}</span>
-                      <span class="material-symbols-outlined text-[14px] text-on-surface-variant">download</span>
+                      <i class="bi bi-download text-[14px] text-on-surface-variant" aria-hidden="true"></i>
                     </a>
                     <a id="btnDownloadNotesPdf"
                        href="{{ url_for('learning.download_lesson_notes', lesson_id=active_lesson.id) if active_lesson else '#' }}"
                        download
                        class="inline-flex items-center gap-1.5 px-space-sm py-1.5 rounded bg-surface-container text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm transition-colors shadow-sm border border-surface-container-high cursor-pointer"
                        title="Download Official Lecture Notes (PDF)">
-                      <span class="material-symbols-outlined text-[16px] text-rose-600">picture_as_pdf</span>
+                      <i class="bi bi-file-earmark-pdf text-[16px] text-rose-600" aria-hidden="true"></i>
                       <span>lecture_notes.pdf</span>
-                      <span class="material-symbols-outlined text-[14px] text-on-surface-variant">download</span>
+                      <i class="bi bi-download text-[14px] text-on-surface-variant" aria-hidden="true"></i>
                     </a>
                   </div>
 
@@ -968,7 +968,7 @@
                     <form id="toggleCompleteForm" action="{{ url_for('learning.toggle_complete', lesson_id=active_lesson.id) }}" method="POST" class="m-0">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                       <button type="submit" id="toggleCompleteBtn" class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-colors shadow-sm {% if active_lesson.id in completed_lesson_ids %}bg-emerald-600 text-white hover:bg-emerald-700{% else %}bg-surface-container-low text-emerald-800 border border-emerald-300 hover:bg-emerald-100{% endif %}">
-                        <span class="material-symbols-outlined text-[18px]" id="completeIcon">{% if active_lesson.id in completed_lesson_ids %}check_circle{% else %}radio_button_unchecked{% endif %}</span>
+                        <i class="bi {% if active_lesson.id in completed_lesson_ids %}bi-check-circle-fill{% else %}bi-circle{% endif %} text-[18px]" id="completeIcon" aria-hidden="true"></i>
                         <span id="completeText">{% if active_lesson.id in completed_lesson_ids %}Completed{% else %}Mark as Complete{% endif %}</span>
                       </button>
                     </form>
@@ -991,7 +991,7 @@
                         {{ completed_lesson_ids|length }} / {{ all_lessons|length }} Done
                       </span>
                     </div>
-                    <span class="material-symbols-outlined text-[20px] text-on-surface-variant">playlist_play</span>
+                    <i class="bi bi-collection-play text-[20px] text-on-surface-variant" aria-hidden="true"></i>
                   </div>
 
                   <!-- Progress Bar Metric -->
@@ -999,7 +999,7 @@
                     {% if enrollment and enrollment.certificate %}
                       <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs mb-1" id="sidebarCertCard">
                         <div class="flex items-center gap-1.5 min-w-0">
-                          <span class="material-symbols-outlined text-emerald-600 text-[20px] flex-shrink-0">workspace_premium</span>
+                          <i class="bi bi-patch-check-fill text-emerald-600 text-[20px] flex-shrink-0" aria-hidden="true"></i>
                           <div class="flex flex-col min-w-0">
                             <span class="font-bold text-emerald-950 truncate">Certificate Earned!</span>
                             <span class="text-[10px] text-emerald-700 font-mono truncate">{{ enrollment.certificate.code }}</span>
@@ -1007,13 +1007,13 @@
                         </div>
                         <a href="{{ url_for('learning.view_certificate', code=enrollment.certificate.code) }}" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] shadow-sm flex items-center gap-1 flex-shrink-0">
                           <span>View</span>
-                          <span class="material-symbols-outlined text-[13px]">open_in_new</span>
+                          <i class="bi bi-box-arrow-up-right text-[13px]" aria-hidden="true"></i>
                         </a>
                       </div>
                     {% else %}
                       <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 hidden items-center justify-between text-xs mb-1" id="sidebarCertCard">
                         <div class="flex items-center gap-1.5 min-w-0">
-                          <span class="material-symbols-outlined text-emerald-600 text-[20px] flex-shrink-0">workspace_premium</span>
+                          <i class="bi bi-patch-check-fill text-emerald-600 text-[20px] flex-shrink-0" aria-hidden="true"></i>
                           <div class="flex flex-col min-w-0">
                             <span class="font-bold text-emerald-950 truncate">Certificate Earned!</span>
                             <span class="text-[10px] text-emerald-700 font-mono truncate" id="sidebarCertCode">CERT-PENDING</span>
@@ -1021,7 +1021,7 @@
                         </div>
                         <a id="sidebarCertLink" href="#" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] shadow-sm flex items-center gap-1 flex-shrink-0">
                           <span>View</span>
-                          <span class="material-symbols-outlined text-[13px]">open_in_new</span>
+                          <i class="bi bi-box-arrow-up-right text-[13px]" aria-hidden="true"></i>
                         </a>
                       </div>
                     {% endif %}
@@ -1036,7 +1036,7 @@
 
                   <!-- Quick Search / Filter Input -->
                   <div class="relative w-full mt-1">
-                    <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                    <i class="bi bi-search text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
                     <input id="playlistSearchInput"
                            oninput="filterPlaylistLessons(this.value);"
                            class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-primary shadow-sm border border-surface-container-high text-xs"
@@ -1056,9 +1056,7 @@
                       <!-- Module Header -->
                       <div onclick="toggleModuleAccordion({{ module.id }});" class="p-space-sm bg-surface-container-low flex items-center justify-between cursor-pointer hover:bg-surface-container-high transition-colors select-none">
                         <div class="flex items-center gap-2 min-w-0">
-                          <span class="material-symbols-outlined text-primary text-[20px] transition-transform duration-200" id="modArrow{{ module.id }}">
-                            {% if mod_has_active or loop.first %}expand_less{% else %}expand_more{% endif %}
-                          </span>
+                          <i class="bi {% if active_lesson.id in completed_lesson_ids %}bi-check-circle-fill{% else %}bi-chevron-down{% endif %} text-primary text-[20px] transition-transform duration-200" id="modArrow{{ module.id }}" aria-hidden="true"></i>
                           <div class="flex flex-col min-w-0">
                             <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Module 0{{ loop.index }}</span>
                             <span class="font-label-md text-label-md font-semibold text-on-surface truncate">{{ module.title }}</span>
@@ -1102,9 +1100,9 @@
                                       <span class="w-1 bg-tertiary rounded-full wave-bar-3"></span>
                                     </div>
                                   {% elif is_comp %}
-                                    <span class="material-symbols-outlined text-emerald-600 text-[18px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                                    <i class="bi bi-check-circle-fill text-emerald-600 text-[18px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true"></i>
                                   {% else %}
-                                    <span class="material-symbols-outlined text-on-surface-variant text-[18px]">radio_button_unchecked</span>
+                                    <i class="bi bi-circle text-on-surface-variant text-[18px]" aria-hidden="true"></i>
                                   {% endif %}
                                 </div>
 
@@ -1125,7 +1123,7 @@
                                     Now Playing
                                   </span>
                                 {% else %}
-                                  <span class="material-symbols-outlined text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">play_arrow</span>
+                                  <i class="bi bi-play-fill text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true"></i>
                                 {% endif %}
                               </div>
                             </a>
@@ -1145,7 +1143,7 @@
                   <!-- Autoplay Toggle Switch -->
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                      <span class="material-symbols-outlined text-on-surface-variant text-[18px]">playlist_play</span>
+                      <i class="bi bi-collection-play text-on-surface-variant text-[18px]" aria-hidden="true"></i>
                       <span class="font-label-sm text-label-sm text-on-surface font-medium">Autoplay next lecture</span>
                     </div>
                     <button type="button" id="btnAutoplayToggle" onclick="toggleAutoplay();" class="w-9 h-5 bg-primary rounded-full relative p-0.5 transition-colors focus:outline-none">
@@ -1156,13 +1154,13 @@
                   <!-- Previous & Next Navigation Buttons with Combo & Split Actions -->
                   <div class="flex items-center gap-1.5 pt-1 relative" id="bottomNavActionsGroup">
                     <button type="button" id="btnPrevLecture" onclick="playPreviousVideo();" class="btn-tactile py-2 px-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-medium transition-colors flex items-center justify-center gap-1 border border-surface-container-high cursor-pointer" title="Previous Lecture (Shortcut: P)">
-                      <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                      <i class="bi bi-arrow-left text-[18px]" aria-hidden="true"></i>
                       <span class="hidden xl:inline">Prev</span>
                     </button>
 
                     <!-- One-Click Complete & Next Combo Button -->
                     <button type="button" id="btnCompleteAndNext" onclick="handleCompleteAndNext(this);" class="btn-tactile flex-1 py-2 px-space-sm rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-label-md text-label-md font-semibold transition-colors flex items-center justify-center gap-1 shadow-sm" title="Mark this lesson complete and advance to next lecture">
-                      <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                      <i class="bi bi-check-circle-fill text-[18px]" aria-hidden="true"></i>
                       <span id="btnCompleteAndNextLabel">Complete & Next</span>
                     </button>
 
@@ -1170,24 +1168,24 @@
                     <div class="relative flex items-center" id="splitCompleteWrapper">
                       <button type="button" id="btnNextLecture" onclick="playNextVideo();" class="btn-tactile py-2 px-3 rounded-lg bg-primary hover:bg-blue-700 text-on-primary font-label-md text-label-md font-semibold transition-colors flex items-center justify-center gap-1 shadow-md cursor-pointer" title="Next Lecture (Shortcut: N)">
                         <span id="btnNextLectureLabel" class="hidden xl:inline">Next</span>
-                        <span class="material-symbols-outlined text-[18px]" id="btnNextLectureIcon">arrow_forward</span>
+                        <i class="bi bi-arrow-right text-[18px]" id="btnNextLectureIcon" aria-hidden="true"></i>
                       </button>
                       <button type="button" id="btnSplitDropdownToggle" onclick="toggleSplitDropdown();" class="hidden btn-tactile px-2 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-r-lg border-l border-emerald-500 items-center justify-center shadow-md" title="More Completion Options">
-                        <span class="material-symbols-outlined text-[18px]">arrow_drop_down</span>
+                        <i class="bi bi-caret-down-fill text-[18px]" aria-hidden="true"></i>
                       </button>
 
                       <!-- Split Dropdown Menu -->
                       <div id="splitDropdownMenu" class="hidden absolute bottom-full right-0 mb-2 w-56 bg-surface-container-lowest rounded-xl shadow-2xl border border-surface-container-high py-2 z-50 flex flex-col text-xs text-on-surface">
                         <button type="button" onclick="handleCompleteCourse(); toggleSplitDropdown();" class="btn-tactile px-3 py-2 text-left hover:bg-surface-container-low flex items-center gap-2">
-                          <span class="material-symbols-outlined text-[16px] text-emerald-600">workspace_premium</span>
+                          <i class="bi bi-patch-check-fill text-[16px] text-emerald-600" aria-hidden="true"></i>
                           <span>Complete & View Credential</span>
                         </button>
                         <button type="button" onclick="handleCompleteAndDownloadPdf(); toggleSplitDropdown();" class="btn-tactile px-3 py-2 text-left hover:bg-surface-container-low flex items-center gap-2">
-                          <span class="material-symbols-outlined text-[16px] text-rose-600">picture_as_pdf</span>
+                          <i class="bi bi-file-earmark-pdf text-[16px] text-rose-600" aria-hidden="true"></i>
                           <span>Complete & Download PDF</span>
                         </button>
                         <button type="button" onclick="copyCertLinkFromOverview(); toggleSplitDropdown();" class="btn-tactile px-3 py-2 text-left hover:bg-surface-container-low flex items-center gap-2">
-                          <span class="material-symbols-outlined text-[16px] text-primary">content_copy</span>
+                          <i class="bi bi-clipboard text-[16px] text-primary" aria-hidden="true"></i>
                           <span>Copy Certificate Link</span>
                         </button>
                       </div>
@@ -1200,7 +1198,7 @@
               <div class="w-full bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between border border-surface-container-high">
                 <div class="flex items-center gap-space-sm">
                   <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600">
-                    <span class="material-symbols-outlined text-[24px]">local_fire_department</span>
+                    <i class="bi bi-fire text-[24px]" aria-hidden="true"></i>
                   </div>
                   <div class="flex flex-col">
                     <span class="font-label-md text-label-md font-semibold text-on-surface">14-Day Learning Streak!</span>
@@ -1221,7 +1219,7 @@
   <!-- Floating Mobile Action Toolbar (Visible on screens < lg) -->
   <div class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-surface-container-high px-4 py-2.5 flex items-center justify-between shadow-2xl">
     <button type="button" onclick="playPreviousVideo();" id="mobilePrevBtn" class="btn-tactile p-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high flex items-center justify-center border border-surface-container-high" title="Previous Lecture">
-      <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      <i class="bi bi-arrow-left text-[20px]" aria-hidden="true"></i>
     </button>
     <div class="flex flex-col items-center">
       <span class="text-[10px] text-on-surface-variant font-medium uppercase tracking-wider">Progress</span>
@@ -1229,11 +1227,11 @@
     </div>
     <div class="flex items-center gap-1.5">
       <button type="button" id="mobileCompleteBtn" onclick="handleMobileComplete();" class="btn-tactile px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold text-xs shadow-md flex items-center gap-1">
-        <span class="material-symbols-outlined text-[16px]" id="mobileActionIcon">check_circle</span>
+        <i class="bi bi-check-circle-fill text-[16px]" id="mobileActionIcon" aria-hidden="true"></i>
         <span id="mobileActionLabel">Complete & Next</span>
       </button>
       <button type="button" onclick="playNextVideo();" id="mobileNextBtn" class="btn-tactile p-2 rounded-lg bg-primary text-white hover:bg-blue-700 flex items-center justify-center shadow-md" title="Skip to Next">
-        <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        <i class="bi bi-arrow-right text-[20px]" aria-hidden="true"></i>
       </button>
     </div>
   </div>
@@ -1242,9 +1240,9 @@
   <div id="courseCompletedModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-surface-container-lowest max-w-md w-full rounded-2xl shadow-2xl border border-surface-container-high p-6 text-center transform transition-all">
       <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center mb-4">
-        <span class="material-symbols-outlined text-[36px]">workspace_premium</span>
+        <i class="bi bi-patch-check-fill text-[36px]" aria-hidden="true"></i>
       </div>
-      <h3 class="text-xl font-bold text-on-surface mb-2">🎉 Congratulations!</h3>
+      <h3 class="text-xl font-bold text-on-surface mb-2">Congratulations!</h3>
       <p class="text-sm text-on-surface-variant mb-4">
         You have successfully completed <strong>{{ course.title }}</strong>! Your official verified Certificate of Completion has been issued.
       </p>
@@ -1254,11 +1252,11 @@
       </div>
       <div class="flex flex-col gap-2">
         <a id="modalCertBtn" href="{{ url_for('learning.view_certificate', code=enrollment.certificate.code) if (enrollment and enrollment.certificate) else '#' }}" class="btn-tactile w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition-colors shadow-md flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined text-[20px]">school</span>
+          <i class="bi bi-mortarboard text-[20px]" aria-hidden="true"></i>
           <span>View Official Certificate</span>
         </a>
         <a id="modalPdfBtn" href="{{ url_for('learning.download_certificate_pdf', code=enrollment.certificate.code) if (enrollment and enrollment.certificate) else '#' }}" class="btn-tactile w-full py-2 px-4 bg-surface-container hover:bg-surface-container-high text-on-surface font-medium rounded-xl transition-colors text-sm flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined text-[18px] text-rose-600">picture_as_pdf</span>
+          <i class="bi bi-file-earmark-pdf text-[18px] text-rose-600" aria-hidden="true"></i>
           <span>Download PDF Certificate</span>
         </a>
         <button type="button" onclick="document.getElementById('courseCompletedModal').classList.add('hidden');" class="btn-tactile w-full py-2 px-4 bg-surface-container hover:bg-surface-container-high text-on-surface font-medium rounded-xl transition-colors text-sm">
@@ -1280,6 +1278,13 @@
     let activeLessonId = currentLessonId || 1;
     const courseId = {{ course.id }};
     const csrfToken = "{{ csrf_token() }}";
+
+    function setBiIcon(el, biClass) {
+      if (!el) return;
+      const keep = Array.from(el.classList).filter(c => !c.startsWith('bi-') && c !== 'bi');
+      el.className = ['bi', biClass, ...keep].join(' ');
+    }
+
     let isCourseCompleted = {{ 'true' if (enrollment and enrollment.status == 'completed') else 'false' }};
     let certificateUrl = "{{ url_for('learning.view_certificate', code=enrollment.certificate.code) if (enrollment and enrollment.certificate) else '' }}";
     let certificateCode = "{{ enrollment.certificate.code if (enrollment and enrollment.certificate) else '' }}";
@@ -1318,9 +1323,9 @@
       onYtPlayerReadyOrChange(event);
       const icon = document.getElementById('iconPlayPause');
       if (window.YT && event.data === window.YT.PlayerState.PLAYING) {
-        if (icon) icon.innerText = 'pause';
+        if (icon) setBiIcon(icon, 'bi-pause-fill');
       } else {
-        if (icon) icon.innerText = 'play_arrow';
+        if (icon) setBiIcon(icon, 'bi-play-fill');
       }
 
       // When video ends, if autoplay is on, switch to next video
@@ -1374,7 +1379,7 @@
       // 1. Update the active lecture duration badge in the overview header
       const badge = document.getElementById('activeLessonDurationBadge');
       if (badge) {
-        badge.innerHTML = `<span class="material-symbols-outlined text-[14px]">schedule</span> ${formatted}`;
+        badge.innerHTML = `<i class="bi bi-clock text-[14px]" aria-hidden="true"></i> ${formatted}`;
       }
 
       // 2. Update player controls total duration
@@ -1475,7 +1480,7 @@
       const durVal = element.getAttribute('data-duration');
       if (durVal) {
         const durBadge = document.getElementById('activeLessonDurationBadge');
-        if (durBadge) durBadge.innerHTML = `<span class="material-symbols-outlined text-[14px]">schedule</span> ${durVal}`;
+        if (durBadge) durBadge.innerHTML = `<i class="bi bi-clock text-[14px]" aria-hidden="true"></i> ${durVal}`;
         const totalDur = document.getElementById('videoTotalDuration');
         if (totalDur) totalDur.innerText = `/ ${durVal}`;
       }
@@ -1519,7 +1524,7 @@
               bd.takeaways.forEach(t => {
                 const li = document.createElement('li');
                 li.className = 'flex items-start gap-2 p-3 rounded-lg bg-surface-container-low border border-surface-container-high text-xs text-on-surface leading-relaxed';
-                li.innerHTML = `<span class="material-symbols-outlined text-emerald-600 text-[18px] flex-shrink-0 mt-0.5">check_circle</span><span>${t}</span>`;
+                li.innerHTML = `<i class="bi bi-check-circle-fill text-emerald-600 text-[18px] flex-shrink-0 mt-0.5" aria-hidden="true"></i><span>${t}</span>`;
                 takeawaysEl.appendChild(li);
               });
             }
@@ -1530,7 +1535,7 @@
               bd.takeaways.slice(0, 4).forEach(t => {
                 const item = document.createElement('div');
                 item.className = 'flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low border border-surface-container-high';
-                item.innerHTML = `<span class="material-symbols-outlined text-emerald-600 text-[20px] flex-shrink-0 mt-0.5">check_circle</span><span class="font-body-sm text-body-sm text-on-surface">${t}</span>`;
+                item.innerHTML = `<i class="bi bi-check-circle-fill text-emerald-600 text-[20px] flex-shrink-0 mt-0.5" aria-hidden="true"></i><span class="font-body-sm text-body-sm text-on-surface">${t}</span>`;
                 compList.appendChild(item);
               });
             }
@@ -1563,11 +1568,11 @@
       if (toggleBtn && completeText) {
         if (isCompleted) {
           toggleBtn.className = 'inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-colors shadow-sm bg-emerald-600 text-white hover:bg-emerald-700';
-          if (completeIcon) completeIcon.innerText = 'check_circle';
+          if (completeIcon) setBiIcon(completeIcon, 'bi-check-circle-fill');
           completeText.innerText = 'Completed';
         } else {
           toggleBtn.className = 'inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-colors shadow-sm bg-surface-container-low text-emerald-800 border border-emerald-300 hover:bg-emerald-100';
-          if (completeIcon) completeIcon.innerText = 'radio_button_unchecked';
+          if (completeIcon) setBiIcon(completeIcon, 'bi-circle');
           completeText.innerText = 'Mark as Complete';
         }
       }
@@ -1599,14 +1604,14 @@
         const wasComp = el.getAttribute('data-completed') === 'true';
         if (iconBox) {
           if (wasComp) {
-            iconBox.innerHTML = '<span class="material-symbols-outlined text-emerald-600 text-[18px]" style="font-variation-settings: \'FILL\' 1;">check_circle</span>';
+            iconBox.innerHTML = '<i class="bi bi-check-circle-fill text-emerald-600 text-[18px]" style="font-variation-settings: \'FILL\' 1;" aria-hidden="true"></i>';
           } else {
-            iconBox.innerHTML = '<span class="material-symbols-outlined text-on-surface-variant text-[18px]">radio_button_unchecked</span>';
+            iconBox.innerHTML = '<i class="bi bi-circle text-on-surface-variant text-[18px]" aria-hidden="true"></i>';
           }
         }
         const badgeBox = el.querySelector('.status-badge-box');
         if (badgeBox) {
-          badgeBox.innerHTML = '<span class="material-symbols-outlined text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">play_arrow</span>';
+          badgeBox.innerHTML = '<i class="bi bi-play-fill text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true"></i>';
         }
       });
 
@@ -1663,7 +1668,7 @@
           if (arrow) arrow.innerText = 'expand_less';
         } else {
           container.classList.add('hidden');
-          if (arrow) arrow.innerText = 'expand_more';
+          if (arrow) setBiIcon(arrow, 'bi-chevron-down');
         }
       }
     }
@@ -1742,7 +1747,7 @@
           nextBtn.title = 'Next Lecture';
         }
         if (nextLabel) nextLabel.innerText = 'Next';
-        if (nextIcon) nextIcon.innerText = 'arrow_forward';
+        if (nextIcon) setBiIcon(nextIcon, 'bi-arrow-right');
 
         if (splitToggle) splitToggle.classList.add('hidden');
         if (asideNextTitle) asideNextTitle.innerText = nextTitle;
@@ -1753,7 +1758,7 @@
         if (mobileComplete) {
           mobileComplete.className = 'btn-tactile px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold text-xs shadow-md flex items-center gap-1';
           if (mobileActionLabel) mobileActionLabel.innerText = isCurrentCompleted() ? 'Next Lecture' : 'Complete & Next';
-          if (mobileActionIcon) mobileActionIcon.innerText = isCurrentCompleted() ? 'arrow_forward' : 'check_circle';
+          if (mobileActionIcon) setBiIcon(mobileActionIcon, isCurrentCompleted() ? 'bi-arrow-right' : 'bi-check-circle-fill');
         }
       } else {
         // Final lecture reached (or single-lesson course)
@@ -1773,9 +1778,9 @@
               else handleCompleteCourse();
             };
           }
-          if (nextLabel) nextLabel.innerText = 'View Certificate 🎓';
-          if (nextIcon) nextIcon.innerText = 'workspace_premium';
-          if (asideNextTitle) asideNextTitle.innerText = 'View Certificate 🎓';
+          if (nextLabel) nextLabel.innerText = 'View Certificate';
+          if (nextIcon) setBiIcon(nextIcon, 'bi-patch-check-fill');
+          if (asideNextTitle) asideNextTitle.innerText = 'View Certificate';
           if (asideNextContainer) asideNextContainer.onclick = function() {
             if (certificateUrl) window.location.href = certificateUrl;
           };
@@ -1784,8 +1789,8 @@
           if (mobileNext) mobileNext.classList.add('hidden');
           if (mobileComplete) {
             mobileComplete.className = 'btn-tactile px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold text-xs shadow-md flex items-center gap-1 btn-complete-pulse';
-            if (mobileActionLabel) mobileActionLabel.innerText = 'View Certificate 🎓';
-            if (mobileActionIcon) mobileActionIcon.innerText = 'workspace_premium';
+            if (mobileActionLabel) mobileActionLabel.innerText = 'View Certificate';
+            if (mobileActionIcon) setBiIcon(mobileActionIcon, 'bi-patch-check-fill');
           }
         } else {
           if (nextBtn) {
@@ -1794,7 +1799,7 @@
             nextBtn.onclick = function() { handleCompleteCourse(); };
           }
           if (nextLabel) nextLabel.innerText = 'Complete Course ✓';
-          if (nextIcon) nextIcon.innerText = 'check_circle';
+          if (nextIcon) setBiIcon(nextIcon, 'bi-check-circle-fill');
           if (asideNextTitle) asideNextTitle.innerText = 'Complete Course ✓';
           if (asideNextContainer) asideNextContainer.onclick = function() { handleCompleteCourse(); };
 
@@ -1803,7 +1808,7 @@
           if (mobileComplete) {
             mobileComplete.className = 'btn-tactile px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold text-xs shadow-md flex items-center gap-1 btn-complete-pulse';
             if (mobileActionLabel) mobileActionLabel.innerText = 'Complete Course ✓';
-            if (mobileActionIcon) mobileActionIcon.innerText = 'check_circle';
+            if (mobileActionIcon) setBiIcon(mobileActionIcon, 'bi-check-circle-fill');
           }
         }
       }
@@ -1838,7 +1843,7 @@
             activeItem.setAttribute('data-completed', 'true');
             const iconBox = activeItem.querySelector('.status-icon-box');
             if (iconBox && !activeItem.classList.contains('border-tertiary')) {
-              iconBox.innerHTML = '<span class="material-symbols-outlined text-emerald-600 text-[18px]" style="font-variation-settings: \'FILL\' 1;">check_circle</span>';
+              iconBox.innerHTML = '<i class="bi bi-check-circle-fill text-emerald-600 text-[18px]" style="font-variation-settings: \'FILL\' 1;" aria-hidden="true"></i>';
             }
             const durSpan = activeItem.querySelector('.sidebar-lesson-duration');
             if (durSpan) {
@@ -1930,7 +1935,7 @@
       const rect = targetEl.getBoundingClientRect();
       const pill = document.createElement('div');
       pill.className = 'floating-xp-pill px-3 py-1 rounded-full bg-amber-400 text-amber-950 font-bold text-xs shadow-xl border border-amber-300 flex items-center gap-1';
-      pill.innerHTML = `<span>🔥 +${xpAmount} XP</span>`;
+      pill.innerHTML = `<span>+${xpAmount} XP</span>`;
       pill.style.left = `${rect.left + (rect.width / 2) - 40}px`;
       pill.style.top = `${rect.top - 12}px`;
       document.body.appendChild(pill);
@@ -1964,7 +1969,7 @@
       const fmtBtn = document.getElementById('btnFormatCode');
       if (fmtBtn) {
         const orig = fmtBtn.innerHTML;
-        fmtBtn.innerHTML = '<span class="material-symbols-outlined text-[16px] text-emerald-500">check</span> <span>Formatted</span>';
+        fmtBtn.innerHTML = '<i class="bi bi-check-lg text-[16px] text-emerald-500" aria-hidden="true"></i> <span>Formatted</span>';
         setTimeout(() => fmtBtn.innerHTML = orig, 1500);
       }
     }
@@ -1998,7 +2003,7 @@
       if (nextBtn) {
         nextBtn.disabled = true;
         if (nextLabel) nextLabel.innerText = 'Completing...';
-        if (nextIcon) nextIcon.innerText = 'hourglass_empty';
+        if (nextIcon) setBiIcon(nextIcon, 'bi-hourglass-split');
       }
 
       fetch(`/learn/course/${courseId}/complete`, {
@@ -2020,7 +2025,7 @@
             item.setAttribute('data-completed', 'true');
             const iconBox = item.querySelector('.status-icon-box');
             if (iconBox && !item.classList.contains('border-tertiary')) {
-              iconBox.innerHTML = '<span class="material-symbols-outlined text-emerald-600 text-[18px]" style="font-variation-settings: \'FILL\' 1;">check_circle</span>';
+              iconBox.innerHTML = '<i class="bi bi-check-circle-fill text-emerald-600 text-[18px]" style="font-variation-settings: \'FILL\' 1;" aria-hidden="true"></i>';
             }
             const durSpan = item.querySelector('.sidebar-lesson-duration');
             if (durSpan) {
@@ -2044,7 +2049,7 @@
           const completeText = document.getElementById('completeText');
           if (toggleBtn) {
             toggleBtn.className = 'inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-colors shadow-sm bg-emerald-600 text-white hover:bg-emerald-700';
-            if (completeIcon) completeIcon.innerText = 'check_circle';
+            if (completeIcon) setBiIcon(completeIcon, 'bi-check-circle-fill');
             if (completeText) completeText.innerText = 'Completed';
           }
 
@@ -2075,8 +2080,8 @@
               if (certificateUrl) window.location.href = certificateUrl;
             };
           }
-          if (nextLabel) nextLabel.innerText = 'View Certificate 🎓';
-          if (nextIcon) nextIcon.innerText = 'workspace_premium';
+          if (nextLabel) nextLabel.innerText = 'View Certificate';
+          if (nextIcon) setBiIcon(nextIcon, 'bi-patch-check-fill');
 
           // 6. Show Celebration Modal
           showCourseCompletedModal(certificateUrl, certificateCode);
@@ -2175,10 +2180,10 @@
       const icon = document.getElementById('iconVolume');
       if (ytCinemaPlayer.isMuted()) {
         ytCinemaPlayer.unMute();
-        if (icon) icon.innerText = 'volume_up';
+        if (icon) setBiIcon(icon, 'bi-volume-up-fill');
       } else {
         ytCinemaPlayer.mute();
-        if (icon) icon.innerText = 'volume_off';
+        if (icon) setBiIcon(icon, 'bi-volume-mute-fill');
       }
     }
 
@@ -2347,7 +2352,7 @@
       document.getElementById('hintBox')?.classList.add('hidden');
       document.getElementById('solutionBox')?.classList.add('hidden');
       const solBtn = document.getElementById('solutionToggleBtn');
-      if (solBtn) solBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]">visibility</span> Reveal Solution';
+      if (solBtn) solBtn.innerHTML = '<i class="bi bi-eye text-[14px]" aria-hidden="true"></i> Reveal Solution';
 
       // 5. Reset Terminal Output
       const term = document.getElementById('terminalOutput');
@@ -2384,10 +2389,10 @@
       const isHidden = box.classList.contains('hidden');
       if (isHidden) {
         box.classList.remove('hidden');
-        if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">visibility_off</span> Hide Solution';
+        if (btn) btn.innerHTML = '<i class="bi bi-eye-slash text-[14px]" aria-hidden="true"></i> Hide Solution';
       } else {
         box.classList.add('hidden');
-        if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">visibility</span> Reveal Solution';
+        if (btn) btn.innerHTML = '<i class="bi bi-eye text-[14px]" aria-hidden="true"></i> Reveal Solution';
       }
     }
 
@@ -2429,13 +2434,18 @@
       const challenge = (currentQuizData.challenges || {})[currentDifficulty] || {};
 
       if (runBtn) runBtn.disabled = true;
-      if (runIcon) runIcon.innerText = 'hourglass_empty';
+      if (runIcon) setBiIcon(runIcon, 'bi-hourglass-split');
       if (runText) runText.innerText = 'Executing...';
 
       if (term) {
         term.innerHTML = `
           <p class="text-outline">$ python3 solution.py --eval-tests</p>
-          <p class="text-amber-400 animate-pulse">[SANDBOX] Running in isolated browser Python (Pyodide) worker...</p>
+          <p class="text-sky-300">[SANDBOX] Running in isolated browser Python (Pyodide) worker...</p>
+          <div class="mt-2 space-y-2" role="status" aria-label="Executing code">
+            <div class="h-3 rounded bg-white/10 animate-pulse" style="width: 68%;"></div>
+            <div class="h-3 rounded bg-white/10 animate-pulse" style="width: 46%;"></div>
+            <div class="h-3 rounded bg-white/10 animate-pulse" style="width: 58%;"></div>
+          </div>
         `;
       }
 
@@ -2448,7 +2458,7 @@
       .then(data => {
         const elapsed = (Date.now() - start);
         if (runBtn) runBtn.disabled = false;
-        if (runIcon) runIcon.innerText = 'play_arrow';
+        if (runIcon) setBiIcon(runIcon, 'bi-play-fill');
         if (runText) runText.innerText = 'Run & Test Code';
 
         const latIndicator = document.getElementById('consoleLatencyIndicator');
@@ -2481,7 +2491,7 @@
                   <div class="p-2 rounded bg-emerald-950/40 border border-emerald-500/20 my-1">
                     <div class="flex items-center justify-between">
                       <span class="text-emerald-400 font-bold flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">check</span> Test ${tr.test_num}: PASSED
+                        <i class="bi bi-check-lg text-[14px]" aria-hidden="true"></i> Test ${tr.test_num}: PASSED
                       </span>
                       <span class="text-emerald-300 text-[10px] uppercase font-mono">Passed</span>
                     </div>
@@ -2494,7 +2504,7 @@
                   <div class="p-2 rounded bg-rose-950/40 border border-rose-500/20 my-1">
                     <div class="flex items-center justify-between">
                       <span class="text-rose-400 font-bold flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">close</span> Test ${tr.test_num}: FAILED
+                        <i class="bi bi-x-lg text-[14px]" aria-hidden="true"></i> Test ${tr.test_num}: FAILED
                       </span>
                       <span class="text-rose-300 text-[10px] uppercase font-mono">Failed</span>
                     </div>
@@ -2511,7 +2521,7 @@
           if (data.passed) {
             outHtml += `
               <div class="mt-2 p-2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-[16px]">celebration</span> All test cases passed successfully! Completion credited.
+                <i class="bi bi-trophy text-[16px]" aria-hidden="true"></i> All test cases passed successfully! Completion credited.
               </div>
             `;
             window.LearnHubCodeRunner.recordChallengePass(activeLessonId, currentDifficulty, csrfToken);
@@ -2521,13 +2531,13 @@
             const completeText = document.getElementById('completeText');
             if (toggleBtn && completeText) {
               toggleBtn.className = 'inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-colors shadow-sm bg-emerald-600 text-white hover:bg-emerald-700';
-              if (completeIcon) completeIcon.innerText = 'check_circle';
+              if (completeIcon) setBiIcon(completeIcon, 'bi-check-circle-fill');
               completeText.innerText = 'Completed';
             }
           } else {
             outHtml += `
               <div class="mt-2 p-2 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 font-medium flex items-center gap-1.5 text-[11px]">
-                <span class="material-symbols-outlined text-[16px]">info</span> Examine the failure output above or click 'Hint' to adjust your logic.
+                <i class="bi bi-info-circle text-[16px]" aria-hidden="true"></i> Examine the failure output above or click 'Hint' to adjust your logic.
               </div>
             `;
           }
@@ -2538,7 +2548,7 @@
       })
       .catch(err => {
         if (runBtn) runBtn.disabled = false;
-        if (runIcon) runIcon.innerText = 'play_arrow';
+        if (runIcon) setBiIcon(runIcon, 'bi-play-fill');
         if (runText) runText.innerText = 'Run & Test Code';
         if (term) {
           term.innerHTML += `<p class="text-rose-400">[ERROR] Execution request failed: ${esc(err.message)}</p>`;
@@ -2602,9 +2612,9 @@
                 const iconBox = activeItem.querySelector('.status-icon-box');
                 if (iconBox && !activeItem.classList.contains('border-tertiary')) {
                   if (data.is_completed) {
-                    iconBox.innerHTML = '<span class="material-symbols-outlined text-emerald-600 text-[18px]" style="font-variation-settings: \'FILL\' 1;">check_circle</span>';
+                    iconBox.innerHTML = '<i class="bi bi-check-circle-fill text-emerald-600 text-[18px]" style="font-variation-settings: \'FILL\' 1;" aria-hidden="true"></i>';
                   } else {
-                    iconBox.innerHTML = '<span class="material-symbols-outlined text-on-surface-variant text-[18px]">radio_button_unchecked</span>';
+                    iconBox.innerHTML = '<i class="bi bi-circle text-on-surface-variant text-[18px]" aria-hidden="true"></i>';
                   }
                 }
                 const durSpan = activeItem.querySelector('.sidebar-lesson-duration');
@@ -2620,11 +2630,11 @@
               if (toggleBtn) {
                 if (data.is_completed) {
                   toggleBtn.className = 'inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-colors shadow-sm bg-emerald-600 text-white hover:bg-emerald-700';
-                  if (completeIcon) completeIcon.innerText = 'check_circle';
+                  if (completeIcon) setBiIcon(completeIcon, 'bi-check-circle-fill');
                   if (completeText) completeText.innerText = 'Completed';
                 } else {
                   toggleBtn.className = 'inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-colors shadow-sm bg-surface-container-low text-emerald-800 border border-emerald-300 hover:bg-emerald-100';
-                  if (completeIcon) completeIcon.innerText = 'radio_button_unchecked';
+                  if (completeIcon) setBiIcon(completeIcon, 'bi-circle');
                   if (completeText) completeText.innerText = 'Mark as Complete';
                 }
               }

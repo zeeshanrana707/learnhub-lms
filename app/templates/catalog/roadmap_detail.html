@@ -3,7 +3,7 @@
 
 {% block content %}
 <!-- Roadmap Header Banner -->
-<div class="pt-4.5 pb-4.5 text-white mb-4 position-relative" style="background: {{ meta.bg_gradient }};">
+<div class="pt-4 pb-4 text-white mb-4 position-relative" style="background-color: #0f172a; border-bottom: 1px solid #1e293b;">
   <div class="container">
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-2.5">
@@ -24,12 +24,10 @@
         <h1 class="fw-bold mb-2 text-white" style="font-size: 2.25rem; line-height: 1.2; letter-spacing: -0.02em;">{{ category.name }}</h1>
         <p class="opacity-90 mb-3" style="font-size: 0.98rem; max-width: 680px; line-height: 1.45;">{{ meta.tagline }}</p>
 
-        <div class="d-flex flex-wrap gap-2.5 align-items-center text-light small opacity-85 mb-3" style="font-size: 0.82rem;">
-          <span><i class="bi bi-layers-fill text-warning me-1"></i> <strong>{{ courses|length }}</strong> Sequential Stages (Beginner to Advanced)</span>
-          <span>•</span>
-          <span><i class="bi bi-play-circle-fill text-danger me-1"></i> <strong>{{ sum_lessons or courses|map(attribute='total_lessons')|sum }}</strong> Topic Video Lectures</span>
-          <span>•</span>
-          <span><i class="bi bi-clock-history text-info me-1"></i> ~<strong>{{ total_hours }}</strong> Video Study Hours</span>
+        <div class="d-flex flex-wrap gap-3 align-items-center text-light small opacity-85 mb-3" style="font-size: 0.84rem;">
+          <span><i class="bi bi-layers-fill text-warning me-1"></i><strong>{{ courses|length }}</strong> Sequential Stages (Beginner to Advanced)</span>
+          <span><i class="bi bi-play-circle-fill text-danger me-1"></i><strong>{{ sum_lessons or courses|map(attribute='total_lessons')|sum }}</strong> Topic Video Lectures</span>
+          <span><i class="bi bi-clock-history text-info me-1"></i>~<strong>{{ total_hours }}</strong> Video Study Hours</span>
         </div>
 
         <div class="d-flex flex-wrap gap-1.5 align-items-center mb-3.5">
@@ -74,7 +72,7 @@
           </div>
           <div class="roadmap-summary-divider my-2"></div>
           <div class="d-flex align-items-center gap-2 mb-2">
-            <i class="bi bi-stars text-primary fs-6"></i>
+            <i class="bi bi-layers text-primary fs-6"></i>
             <h6 class="fw-bold text-uppercase text-secondary small mb-0" style="letter-spacing: 0.05em; font-size: 0.74rem;">Skills You'll Master</h6>
           </div>
           <div class="d-flex flex-wrap gap-1 mb-2.5">
@@ -110,18 +108,18 @@
 <div class="container pb-5">
   <!-- Celebration Milestone Banner (When all stages are completed) -->
   {% if all_stages_completed %}
-    <div class="alert border-0 shadow-sm rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3" style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-left: 6px solid #10b981 !important;">
+    <div class="alert alert-success border border-success-subtle rounded-3 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div class="d-flex align-items-center gap-3">
-        <div class="rounded-circle bg-success text-white p-3 d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style="width: 52px; height: 52px; font-size: 1.5rem;">
+        <div class="rounded-circle bg-success text-white p-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; font-size: 1.35rem;">
           <i class="bi bi-award-fill"></i>
         </div>
         <div>
-          <h5 class="fw-bold text-success mb-1">🎉 Roadmap Mastered! All Stages Completed</h5>
-          <p class="mb-0 text-success-emphasis small">You have successfully mastered every stage of the <strong>{{ category.name }}</strong> career path. Celebrate your accomplishment or share your verified certificate!</p>
+          <h5 class="fw-bold text-success mb-1">Roadmap Mastered: All Stages Completed</h5>
+          <p class="mb-0 text-success-emphasis small">You have completed every stage of the <strong>{{ category.name }}</strong> career path.</p>
         </div>
       </div>
-      <button type="button" class="btn btn-success fw-bold px-3.5 py-2 rounded-pill shadow-sm d-inline-flex align-items-center gap-1.5 btn-shimmer" onclick="triggerConfetti()">
-        <i class="bi bi-stars"></i>
+      <button type="button" class="btn btn-success fw-semibold px-3 py-2 d-inline-flex align-items-center gap-1.5" onclick="triggerConfetti()">
+        <i class="bi bi-award"></i>
         <span>Celebrate</span>
       </button>
     </div>
